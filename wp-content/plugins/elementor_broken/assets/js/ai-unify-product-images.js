@@ -16523,10 +16523,10 @@ function wrapContainer(container, wrapper) {
 
 /***/ }),
 
-/***/ "../modules/ai/assets/js/media-library/components.js":
-/*!***********************************************************!*\
-  !*** ../modules/ai/assets/js/media-library/components.js ***!
-  \***********************************************************/
+/***/ "../modules/ai/assets/js/gutenberg/styles.js":
+/*!***************************************************!*\
+  !*** ../modules/ai/assets/js/gutenberg/styles.js ***!
+  \***************************************************/
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
@@ -16536,281 +16536,201 @@ var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/inte
 Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
-exports.AIMediaGenerateApp = exports.AIMediaEditApp = void 0;
+exports.Icon = exports.AiLink = void 0;
+var _taggedTemplateLiteral2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/taggedTemplateLiteral */ "../node_modules/@babel/runtime/helpers/taggedTemplateLiteral.js"));
+var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
+var _templateObject, _templateObject2;
+var Icon = exports.Icon = (0, _ui.styled)('i')(_templateObject || (_templateObject = (0, _taggedTemplateLiteral2.default)(["\n  padding-inline-end: 0.5em;\n  cursor: pointer;\n  color: #C00BB9;\n"])));
+var AiLink = exports.AiLink = (0, _ui.styled)('a')(_templateObject2 || (_templateObject2 = (0, _taggedTemplateLiteral2.default)(["\n  color: #C00BB9;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: inherit;\n  &:hover {\n    text-decoration: underline;\n    color: #C00BB9;\n  }\n"])));
+
+/***/ }),
+
+/***/ "../modules/ai/assets/js/woocommerce/unify-product-images.js":
+/*!*******************************************************************!*\
+  !*** ../modules/ai/assets/js/woocommerce/unify-product-images.js ***!
+  \*******************************************************************/
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
+var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js"));
 var _app = _interopRequireDefault(__webpack_require__(/*! ../editor/app */ "../modules/ai/assets/js/editor/app.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js"));
+var _element = __webpack_require__(/*! @wordpress/element */ "../node_modules/@wordpress/element/build-module/index.js");
 var _constants = __webpack_require__(/*! ../editor/pages/form-media/constants */ "../modules/ai/assets/js/editor/pages/form-media/constants/index.js");
-var AIMediaGenerateApp = exports.AIMediaGenerateApp = function AIMediaGenerateApp(_ref) {
-  var onClose = _ref.onClose,
-    setControlValue = _ref.setControlValue,
-    _ref$predefinedPrompt = _ref.predefinedPrompt,
-    predefinedPrompt = _ref$predefinedPrompt === void 0 ? '' : _ref$predefinedPrompt,
-    _ref$textToImageHook = _ref.textToImageHook,
-    textToImageHook = _ref$textToImageHook === void 0 ? null : _ref$textToImageHook,
-    _ref$initialSettings = _ref.initialSettings,
-    initialSettings = _ref$initialSettings === void 0 ? {} : _ref$initialSettings;
-  return /*#__PURE__*/_react.default.createElement(_react.default.Fragment, null, /*#__PURE__*/_react.default.createElement(_app.default, {
-    type: 'media',
-    getControlValue: function getControlValue() {},
-    setControlValue: setControlValue,
-    onClose: onClose,
-    isRTL: elementorCommon.config.isRTL,
-    additionalOptions: {
-      defaultImageType: Object.keys(_constants.IMAGE_PROMPT_CATEGORIES)[1],
-      textToImageHook: textToImageHook,
-      predefinedPrompt: predefinedPrompt,
-      initialSettings: initialSettings
+var UnifyProductImages = function UnifyProductImages(_ref) {
+  var productsImages = _ref.productsImages,
+    setProductImages = _ref.setProductImages,
+    onClose = _ref.onClose;
+  var _useState = (0, _element.useState)(true),
+    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
+    isOpen = _useState2[0],
+    setIsOpen = _useState2[1];
+  var handleClose = function handleClose() {
+    setIsOpen(false);
+    if (onClose) {
+      onClose();
     }
-  }));
-};
-AIMediaGenerateApp.propTypes = {
-  onClose: _propTypes.default.func.isRequired,
-  predefinedPrompt: _propTypes.default.string,
-  textToImageHook: _propTypes.default.func,
-  setControlValue: _propTypes.default.func.isRequired,
-  initialSettings: _propTypes.default.object
-};
-var AIMediaEditApp = exports.AIMediaEditApp = function AIMediaEditApp(_ref2) {
-  var onClose = _ref2.onClose,
-    imageId = _ref2.imageId;
-  var image = wp.media.attachment(imageId);
-  return /*#__PURE__*/_react.default.createElement(_react.default.Fragment, null, /*#__PURE__*/_react.default.createElement(_app.default, {
+  };
+  return /*#__PURE__*/_react.default.createElement("div", null, isOpen && /*#__PURE__*/_react.default.createElement(_app.default, {
     type: 'media',
     getControlValue: function getControlValue() {
-      return image.attributes;
+      return {
+        images: productsImages
+      };
     },
-    setControlValue: function setControlValue() {},
-    onClose: onClose,
+    setControlValue: (/*#__PURE__*/function () {
+      var _ref2 = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee(productImage) {
+        return _regenerator.default.wrap(function (_context) {
+          while (1) switch (_context.prev = _context.next) {
+            case 0:
+              _context.next = 1;
+              return setProductImages(productImage.url, productImage.image.productId, productImage.id);
+            case 1:
+              return _context.abrupt("return", _context.sent);
+            case 2:
+            case "end":
+              return _context.stop();
+          }
+        }, _callee);
+      }));
+      return function (_x) {
+        return _ref2.apply(this, arguments);
+      };
+    }()),
+    onClose: handleClose,
     isRTL: elementorCommon.config.isRTL,
     additionalOptions: {
-      location: _constants.LOCATIONS.IMAGE_TOOLS
+      location: _constants.LOCATIONS.PRODUCT_IMAGE_UNIFICATION,
+      withoutHistory: true
     }
   }));
 };
-AIMediaEditApp.propTypes = {
-  onClose: _propTypes.default.func.isRequired,
-  imageId: _propTypes.default.string
+UnifyProductImages.propTypes = {
+  productsImages: _propTypes.default.arrayOf(_propTypes.default.object),
+  setProductImages: _propTypes.default.func,
+  onClose: _propTypes.default.func
 };
+var _default = exports["default"] = UnifyProductImages;
 
 /***/ }),
 
-/***/ "../modules/ai/assets/js/media-library/edit-button.js":
-/*!************************************************************!*\
-  !*** ../modules/ai/assets/js/media-library/edit-button.js ***!
-  \************************************************************/
+/***/ "../modules/ai/assets/js/woocommerce/unify-single-product-images.js":
+/*!**************************************************************************!*\
+  !*** ../modules/ai/assets/js/woocommerce/unify-single-product-images.js ***!
+  \**************************************************************************/
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 "use strict";
 
 
 var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
 Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = void 0;
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
+var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "../node_modules/@babel/runtime/helpers/defineProperty.js"));
 var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
-var _taggedTemplateLiteral2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/taggedTemplateLiteral */ "../node_modules/@babel/runtime/helpers/taggedTemplateLiteral.js"));
-var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
-var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
+var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
+var _element = __webpack_require__(/*! @wordpress/element */ "../node_modules/@wordpress/element/build-module/index.js");
 var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var _utils = __webpack_require__(/*! ./utils */ "../modules/ai/assets/js/media-library/utils.js");
-var _components = __webpack_require__(/*! ./components */ "../modules/ai/assets/js/media-library/components.js");
-var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
-var _templateObject, _templateObject2;
-function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
-var Icon = (0, _ui.styled)('i')(_templateObject || (_templateObject = (0, _taggedTemplateLiteral2.default)(["\n\tcolor: var(--e-a-color-primary-bold);\n\tpadding-inline-end: 0.5em;\n\tcursor: pointer;\n"])));
-var StyledButton = (0, _ui.styled)('a')(_templateObject2 || (_templateObject2 = (0, _taggedTemplateLiteral2.default)(["\n\tfont: inherit;\n\tdisplay: inline-block;\n\tfont-size: 13px;\n\tline-height: 2.15384615;\n\tpadding: 0 10px;\n\tcursor: pointer;\n\tborder-width: 1px;\n\tborder-style: solid;\n\tborder-radius: 3px;\n\tbackground: #f6f7f7;\n\tcolor: var(--e-a-color-primary-bold);\n\n\t&:hover {\n\t\tcolor: var(--e-a-color-primary-bold);\n\t\tbackground: #eeefef;\n\t}\n"])));
-var AIMediaEditAppButtonWrapper = function AIMediaEditAppButtonWrapper() {
-  var _useState = (0, _react.useState)(false),
+var _unifyProductImages = _interopRequireDefault(__webpack_require__(/*! ./unify-product-images */ "../modules/ai/assets/js/woocommerce/unify-product-images.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js"));
+var _styles = __webpack_require__(/*! ../gutenberg/styles */ "../modules/ai/assets/js/gutenberg/styles.js");
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0, _defineProperty2.default)(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+var PRODUCT_ID_SEPARATOR = '-img_id-';
+var extractImgIds = function extractImgIds(imageIdsStr) {
+  var parts = imageIdsStr.split(PRODUCT_ID_SEPARATOR);
+  return 2 === parts.length ? {
+    productId: parts[0],
+    imageId: parts[1]
+  } : {
+    productId: imageIdsStr,
+    imageId: null
+  };
+};
+var UnifySingleProductImages = function UnifySingleProductImages(_ref) {
+  var productsImages = _ref.productsImages,
+    setProductImages = _ref.setProductImages,
+    _onClose = _ref.onClose,
+    _ref$isProductGallery = _ref.isProductGallery,
+    isProductGallery = _ref$isProductGallery === void 0 ? false : _ref$isProductGallery;
+  var _useState = (0, _element.useState)(false),
     _useState2 = (0, _slicedToArray2.default)(_useState, 2),
     isOpen = _useState2[0],
     setIsOpen = _useState2[1];
-  var _useState3 = (0, _react.useState)(_utils.getImageId),
-    _useState4 = (0, _slicedToArray2.default)(_useState3, 2),
-    imageId = _useState4[0],
-    setImageId = _useState4[1];
-  var handleClick = function handleClick() {
-    setImageId((0, _utils.getImageId)());
-    setIsOpen(true);
-  };
-  var handleClose = function handleClose() {
-    var _wp$media$frame;
-    (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.controller) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get().collection) === null || _wp$media$frame === void 0 || _wp$media$frame._requery(true); // Refresh the media library
-    setIsOpen(false);
-  };
-  return (0, _utils.isImageFile)() && /*#__PURE__*/_react.default.createElement("div", {
-    style: {
-      marginLeft: '0.5em'
-    }
-  }, /*#__PURE__*/_react.default.createElement(_requestsIds.RequestIdsProvider, null, /*#__PURE__*/_react.default.createElement(StyledButton, {
-    onClick: handleClick
-  }, /*#__PURE__*/_react.default.createElement(Icon, {
-    className: 'eicon-ai'
-  }), (0, _i18n.__)('Edit with Elementor AI', 'elementor')), isOpen && /*#__PURE__*/_react.default.createElement(_components.AIMediaEditApp, {
-    onClose: handleClose,
-    imageId: imageId
-  })));
-};
-var _default = exports["default"] = AIMediaEditAppButtonWrapper;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/media-library/edit-link.js":
-/*!**********************************************************!*\
-  !*** ../modules/ai/assets/js/media-library/edit-link.js ***!
-  \**********************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
-var _taggedTemplateLiteral2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/taggedTemplateLiteral */ "../node_modules/@babel/runtime/helpers/taggedTemplateLiteral.js"));
-var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
-var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var _utils = __webpack_require__(/*! ./utils */ "../modules/ai/assets/js/media-library/utils.js");
-var _components = __webpack_require__(/*! ./components */ "../modules/ai/assets/js/media-library/components.js");
-var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
-var _templateObject;
-function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
-var ImageLink = (0, _ui.styled)('a')(_templateObject || (_templateObject = (0, _taggedTemplateLiteral2.default)(["\n\t&& {\n\t\tcolor: var(--e-a-color-primary-bold);\n\t\tcursor: pointer;\n\t\tfont-size: inherit;\n\t\tdisplay: inline-block;\n\n\t\t&:hover {\n\t\t\tcolor: var(--e-a-color-primary-bold);\n\t\t}\n\t}\n"])));
-var AIMediaEditAppLinkWrapper = function AIMediaEditAppLinkWrapper() {
-  var _useState = (0, _react.useState)(false),
-    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
-    isOpen = _useState2[0],
-    setIsOpen = _useState2[1];
-  var _useState3 = (0, _react.useState)(_utils.getImageId),
-    _useState4 = (0, _slicedToArray2.default)(_useState3, 2),
-    imageId = _useState4[0],
-    setImageId = _useState4[1];
-  var handleClick = function handleClick() {
-    setImageId((0, _utils.getImageId)());
-    setIsOpen(true);
-  };
-  var handleClose = function handleClose() {
-    var _wp$media$frame;
-    (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get().collection) === null || _wp$media$frame === void 0 || _wp$media$frame._requery(true); // Refresh the media library
-    setIsOpen(false);
-  };
-  return /*#__PURE__*/_react.default.createElement("div", {
-    style: {
-      paddingTop: '0.2em'
-    }
-  }, /*#__PURE__*/_react.default.createElement(_requestsIds.RequestIdsProvider, null, /*#__PURE__*/_react.default.createElement(ImageLink, {
-    onClick: handleClick
-  }, (0, _i18n.__)('Edit with Elementor AI', 'elementor')), isOpen && /*#__PURE__*/_react.default.createElement(_components.AIMediaEditApp, {
-    onClose: handleClose,
-    imageId: imageId
-  })));
-};
-var _default = exports["default"] = AIMediaEditAppLinkWrapper;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/media-library/generate.js":
-/*!*********************************************************!*\
-  !*** ../modules/ai/assets/js/media-library/generate.js ***!
-  \*********************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
-var _taggedTemplateLiteral2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/taggedTemplateLiteral */ "../node_modules/@babel/runtime/helpers/taggedTemplateLiteral.js"));
-var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
-var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var _components = __webpack_require__(/*! ./components */ "../modules/ai/assets/js/media-library/components.js");
-var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
-var _templateObject, _templateObject2;
-function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
-var Icon = (0, _ui.styled)('i')(_templateObject || (_templateObject = (0, _taggedTemplateLiteral2.default)(["\n\tpadding-right: 0.5em;\n\tcursor: pointer;\n"])));
-var StyledButton = (0, _ui.styled)('a')(_templateObject2 || (_templateObject2 = (0, _taggedTemplateLiteral2.default)(["\n\tcolor: var(--e-a-color-primary-bold);\n\tcursor: pointer;\n\tfont: inherit;\n\tdisplay: inline-block;\n\tposition: relative;\n\ttop: -3px;\n\tmargin-left: 4px;\n\tborder: 1px solid var(--e-a-color-primary-bold);\n\tborder-radius: 3px;\n\tline-height: 2.15384615;\n\tpadding: 0 10px;\n\tbackground: #f6f7f7;\n\n\t&:hover {\n\t\tcolor: var(--e-a-color-primary-bold);\n\t\tbackground: #eeefef;\n\t}\n"])));
-var AIMediaGenerateAppWrapper = function AIMediaGenerateAppWrapper() {
-  var _useState = (0, _react.useState)(false),
-    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
-    isOpen = _useState2[0],
-    setIsOpen = _useState2[1];
-  var handleClick = function handleClick() {
-    setIsOpen(true);
-  };
-  var handleClose = function handleClose() {
-    var _wp$media$frame;
-    (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get()) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.collection) === null || _wp$media$frame === void 0 || _wp$media$frame._requery(true); // Refresh the media library.
-    setIsOpen(false);
-  };
-  return /*#__PURE__*/_react.default.createElement("div", {
-    style: {
-      padding: '0.5em'
-    }
-  }, /*#__PURE__*/_react.default.createElement(_requestsIds.RequestIdsProvider, null, /*#__PURE__*/_react.default.createElement(StyledButton, {
-    onClick: handleClick
-  }, /*#__PURE__*/_react.default.createElement(Icon, {
-    className: 'eicon-ai'
-  }), (0, _i18n.__)('Generate with Elementor AI', 'elementor')), isOpen && /*#__PURE__*/_react.default.createElement(_components.AIMediaGenerateApp, {
-    onClose: handleClose,
-    setControlValue: function setControlValue() {}
-  })));
-};
-var _default = exports["default"] = AIMediaGenerateAppWrapper;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/media-library/utils.js":
-/*!******************************************************!*\
-  !*** ../modules/ai/assets/js/media-library/utils.js ***!
-  \******************************************************/
-/***/ ((__unused_webpack_module, exports) => {
-
-"use strict";
-
-
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports.isImageFile = exports.getImageIdByUrl = exports.getImageId = void 0;
-var getImageId = exports.getImageId = function getImageId() {
-  var _wp$media;
-  var imageId = (_wp$media = wp.media) === null || _wp$media === void 0 || (_wp$media = _wp$media.frames) === null || _wp$media === void 0 || (_wp$media = _wp$media.edit) === null || _wp$media === void 0 || (_wp$media = _wp$media.model) === null || _wp$media === void 0 || (_wp$media = _wp$media.id) === null || _wp$media === void 0 ? void 0 : _wp$media.toString();
-  if (imageId) {
-    return imageId;
-  }
-
-  // In case the image is not in the current frame, we need to find it from the media library
-  return getImageIdByUrl();
-};
-var getImageIdByUrl = exports.getImageIdByUrl = function getImageIdByUrl() {
-  var _document$getElementB, _wp$media$frame;
-  var imageUrl = (_document$getElementB = document.getElementById('attachment-details-copy-link')) === null || _document$getElementB === void 0 ? void 0 : _document$getElementB.value;
-  var images = (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get()) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.collection) === null || _wp$media$frame === void 0 ? void 0 : _wp$media$frame.models;
-  var image = Array.isArray(images) && images.find(function (img) {
-    return img.attributes.url === imageUrl;
+  var productsImagesDigested = productsImages.map(function (productImage, idx) {
+    return _objectSpread(_objectSpread({}, productImage), {}, {
+      productId: "".concat(productImage.productId).concat(PRODUCT_ID_SEPARATOR).concat(productImage.id),
+      sleepTime: (idx ? idx + 10 : idx) * 10
+    });
   });
-  return image ? image.attributes.id.toString() : null;
+  var handleButtonClick = function handleButtonClick() {
+    setIsOpen(true);
+  };
+  return /*#__PURE__*/_react.default.createElement("div", {
+    style: {
+      padding: '0.6em',
+      float: 'right'
+    }
+  }, /*#__PURE__*/_react.default.createElement(_styles.Icon, {
+    className: 'eicon-ai'
+  }), /*#__PURE__*/_react.default.createElement(_styles.AiLink, {
+    onClick: handleButtonClick
+  }, (0, _i18n.__)('Unify with Elementor AI', 'elementor')), isOpen && /*#__PURE__*/_react.default.createElement(_unifyProductImages.default, {
+    productsImages: productsImagesDigested,
+    setProductImages: (/*#__PURE__*/function () {
+      var _ref2 = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee(url, currentImageIdsStr, newImage) {
+        var _extractImgIds, productId, currentImage, product;
+        return _regenerator.default.wrap(function (_context) {
+          while (1) switch (_context.prev = _context.next) {
+            case 0:
+              _extractImgIds = extractImgIds(currentImageIdsStr), productId = _extractImgIds.productId, currentImage = _extractImgIds.imageId;
+              product = productsImagesDigested.find(function (productImage) {
+                return productImage.productId === currentImageIdsStr;
+              });
+              _context.next = 1;
+              return new Promise(function (resolve) {
+                return setTimeout(resolve, product.sleepTime);
+              });
+            case 1:
+              _context.next = 2;
+              return setProductImages(url, productId, currentImage, newImage, isProductGallery);
+            case 2:
+            case "end":
+              return _context.stop();
+          }
+        }, _callee);
+      }));
+      return function (_x, _x2, _x3) {
+        return _ref2.apply(this, arguments);
+      };
+    }()),
+    onClose: function onClose() {
+      setIsOpen(false);
+      _onClose();
+    }
+  }));
 };
-var isImageFile = exports.isImageFile = function isImageFile() {
-  var _wp$media2, _filename$split$pop;
-  var filename = (_wp$media2 = wp.media) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.frames) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.edit) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.model) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.attributes) === null || _wp$media2 === void 0 ? void 0 : _wp$media2.filename;
-  var imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'tiff', 'svg', 'ico', 'heic', 'heif'];
-  var fileExtension = (_filename$split$pop = filename.split('.').pop()) === null || _filename$split$pop === void 0 ? void 0 : _filename$split$pop.toLowerCase();
-  return imageExtensions.includes(fileExtension || '');
+UnifySingleProductImages.propTypes = {
+  productsImages: _propTypes.default.arrayOf(_propTypes.default.object),
+  setProductImages: _propTypes.default.func,
+  onClose: _propTypes.default.func,
+  isProductGallery: _propTypes.default.bool
 };
+var _default = exports["default"] = UnifySingleProductImages;
 
 /***/ }),
 
@@ -51804,104 +51724,195 @@ var __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
 (() => {
 "use strict";
-/*!******************************************************!*\
-  !*** ../modules/ai/assets/js/media-library/index.js ***!
-  \******************************************************/
+/*!****************************************************!*\
+  !*** ../modules/ai/assets/js/woocommerce/index.js ***!
+  \****************************************************/
 
 
 var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var _generate = _interopRequireDefault(__webpack_require__(/*! ./generate */ "../modules/ai/assets/js/media-library/generate.js"));
 var _element = __webpack_require__(/*! @wordpress/element */ "../node_modules/@wordpress/element/build-module/index.js");
-var _editButton = _interopRequireDefault(__webpack_require__(/*! ./edit-button */ "../modules/ai/assets/js/media-library/edit-button.js"));
-var _editLink = _interopRequireDefault(__webpack_require__(/*! ./edit-link */ "../modules/ai/assets/js/media-library/edit-link.js"));
 var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
-var isMediaLibrary = function isMediaLibrary() {
-  return window.location.href.includes('/upload.php');
-};
-var insertStyleTag = function insertStyleTag() {
-  var style = document.createElement('style');
-  // Make sure the dropdowns in the images feature appear above the AI modal, image hover is not overlapping,
-  // and the generate button placed correctly.
-  style.appendChild(document.createTextNode("\n\t\t#e-image-ai-attachment-details,\n\t\t#e-image-ai-media-library {\n\t\t\tdisplay: inline-block;\n\t\t}\n\t\t#e-form-media * {\n\t\t\tbox-sizing: border-box;\n\t\t}\n\t\t#menu- {\n\t\t\tz-index: 180000;\n\t\t}\n\t"));
-  document.head.appendChild(style);
-};
-var renderComponent = function renderComponent(containerId, Component) {
-  var container = document.getElementById(containerId);
-  if (container) {
-    var root = (0, _element.createRoot)(container);
-    root.render(/*#__PURE__*/_react.default.createElement(Component, null));
-  }
-};
-var addEventListener = function addEventListener(eventName, containerId, Component) {
-  window.addEventListener(eventName, function () {
-    setTimeout(function () {
-      return renderComponent(containerId, Component);
-    }, 1);
-  });
-};
-var addEditorPostIdRequestConstant = function addEditorPostIdRequestConstant() {
-  var _elementorCommon;
-  if (!((_elementorCommon = elementorCommon) !== null && _elementorCommon !== void 0 && (_elementorCommon = _elementorCommon.ajax) !== null && _elementorCommon !== void 0 && (_elementorCommon = _elementorCommon.requestConstants) !== null && _elementorCommon !== void 0 && _elementorCommon.editor_post_id)) {
-    var _elementorCommon2, _window$document$quer;
-    (_elementorCommon2 = elementorCommon) === null || _elementorCommon2 === void 0 || (_elementorCommon2 = _elementorCommon2.ajax) === null || _elementorCommon2 === void 0 || _elementorCommon2.addRequestConstant('editor_post_id', (_window$document$quer = window.document.querySelector('#post_ID')) === null || _window$document$quer === void 0 ? void 0 : _window$document$quer.value);
-  }
-};
-(function (_wp, _wp2) {
-  if (isMediaLibrary()) {
-    window.EDITOR_SESSION_ID = (0, _requestsIds.getUniqueId)('wp-media-lib-session');
-    var mediaLibrary = document.querySelector('.page-title-action');
-    if (mediaLibrary) {
-      var container = document.createElement('div');
-      container.id = 'e-image-ai-media-library';
-      mediaLibrary.insertAdjacentElement('afterend', container);
-      renderComponent('e-image-ai-media-library', _generate.default);
-    }
-  }
-  if ((_wp = wp) !== null && _wp !== void 0 && (_wp = _wp.media) !== null && _wp !== void 0 && (_wp = _wp.view) !== null && _wp !== void 0 && (_wp = _wp.Attachment) !== null && _wp !== void 0 && _wp.Details) {
-    wp.media.view.Attachment.Details = wp.media.view.Attachment.Details.extend({
-      template: function template(view) {
-        var html = wp.media.template('attachment-details')(view);
-        var content = document.createElement('div');
-        content.innerHTML = html;
-        var compatMeta = content.querySelector('.dimensions');
-        if (!compatMeta) {
-          return content.innerHTML;
-        }
-        var container = document.createElement('div');
-        container.id = 'e-image-ai-insert-media';
-        compatMeta.insertAdjacentElement('beforeend', container);
-        addEditorPostIdRequestConstant();
-        window.dispatchEvent(new CustomEvent('renderInsertMediaEvent'));
-        return content.innerHTML;
+var _unifyProductImages = _interopRequireDefault(__webpack_require__(/*! ./unify-product-images */ "../modules/ai/assets/js/woocommerce/unify-product-images.js"));
+var _unifySingleProductImages = _interopRequireDefault(__webpack_require__(/*! ./unify-single-product-images */ "../modules/ai/assets/js/woocommerce/unify-single-product-images.js"));
+(function () {
+  var _ref = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee2($) {
+    'use strict';
+
+    var setProductImages, _setProductImages, setConfig, productThumbnail, _response$data2, urlParams, postId, response, container, wpContentContainer, root, productGallery, _response$data3, _urlParams, _postId, _response, _container, _wpContentContainer, _root;
+    return _regenerator.default.wrap(function (_context2) {
+      while (1) switch (_context2.prev = _context2.next) {
+        case 0:
+          setConfig = function _setConfig() {
+            var _window$ElementorAiCo;
+            window.ElementorAiConfig = (_window$ElementorAiCo = window.ElementorAiConfig) !== null && _window$ElementorAiCo !== void 0 ? _window$ElementorAiCo : {};
+            window.ElementorAiConfig.is_get_started = window.UnifyProductImagesConfig.is_get_started;
+            window.ElementorAiConfig.connect_url = window.UnifyProductImagesConfig.connect_url;
+          };
+          _setProductImages = function _setProductImages3() {
+            _setProductImages = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee(url, productId) {
+              var currentImage,
+                newImage,
+                isProductGallery,
+                _args = arguments;
+              return _regenerator.default.wrap(function (_context) {
+                while (1) switch (_context.prev = _context.next) {
+                  case 0:
+                    currentImage = _args.length > 2 && _args[2] !== undefined ? _args[2] : null;
+                    newImage = _args.length > 3 && _args[3] !== undefined ? _args[3] : null;
+                    isProductGallery = _args.length > 4 && _args[4] !== undefined ? _args[4] : false;
+                    _context.next = 1;
+                    return $.post(window.UnifyProductImagesConfig.set_product_images_url, {
+                      action: 'elementor-ai-set-product-images',
+                      nonce: window.UnifyProductImagesConfig.nonce,
+                      productId: productId,
+                      image_url: url,
+                      image_to_add: newImage,
+                      image_to_remove: currentImage,
+                      is_product_gallery: isProductGallery
+                    }, function (response) {
+                      if (response.success && response.data.refresh) {
+                        location.reload();
+                      }
+                    });
+                  case 1:
+                  case "end":
+                    return _context.stop();
+                }
+              }, _callee);
+            }));
+            return _setProductImages.apply(this, arguments);
+          };
+          setProductImages = function _setProductImages2(_x2, _x3) {
+            return _setProductImages.apply(this, arguments);
+          };
+          $('#bulk-action-selector-top, #bulk-action-selector-bottom').on('change', function () {
+            var selectedAction = $(this).val();
+            if ('elementor-ai-unify-product-images' === selectedAction) {
+              setConfig();
+              $('#doaction, #doaction2').on('click', function (e) {
+                try {
+                  e.preventDefault();
+                  var postIds = [];
+                  $('input[name="post[]"]:checked').each(function () {
+                    postIds.push($(this).val());
+                  });
+                  if (!postIds.length) {
+                    return;
+                  }
+                  $.post(window.UnifyProductImagesConfig.get_product_images_url, {
+                    action: 'elementor-ai-get-product-images',
+                    nonce: window.UnifyProductImagesConfig.nonce,
+                    post_ids: postIds
+                  }, function (response) {
+                    var _response$data;
+                    if (response.success && (_response$data = response.data) !== null && _response$data !== void 0 && (_response$data = _response$data.product_images) !== null && _response$data !== void 0 && _response$data.length) {
+                      window.EDITOR_SESSION_ID = (0, _requestsIds.getUniqueId)('woocommerce-unify-product-images');
+                      var container = document.createElement('div');
+                      container.id = 'e-ai-woocommerce-unify-product-images';
+                      var wpContentContainer = document.querySelector('#wpbody-content');
+                      wpContentContainer.appendChild(container);
+                      var root = (0, _element.createRoot)(container);
+                      root.render(/*#__PURE__*/_react.default.createElement(_unifyProductImages.default, {
+                        productsImages: response.data.product_images,
+                        setProductImages: setProductImages,
+                        onClose: function onClose() {
+                          return window.location.reload();
+                        }
+                      }));
+                    }
+                  });
+                } catch (_) {
+                  $(this).off('click');
+                }
+              });
+            }
+          });
+          productThumbnail = $('#postimagediv > .inside');
+          if (!productThumbnail.length) {
+            _context2.next = 2;
+            break;
+          }
+          setConfig();
+          urlParams = new URLSearchParams(window.location.search);
+          postId = urlParams.get('post');
+          _context2.next = 1;
+          return $.post(window.UnifyProductImagesConfig.get_product_images_url, {
+            action: 'elementor-ai-get-product-images',
+            nonce: window.UnifyProductImagesConfig.nonce,
+            post_ids: [postId]
+          });
+        case 1:
+          response = _context2.sent;
+          if (response.success && (_response$data2 = response.data) !== null && _response$data2 !== void 0 && (_response$data2 = _response$data2.product_images) !== null && _response$data2 !== void 0 && _response$data2.length) {
+            window.EDITOR_SESSION_ID = (0, _requestsIds.getUniqueId)('woocommerce-unify-single-product-image');
+            container = document.createElement('div');
+            container.id = 'e-ai-woocommerce-unify-single-product-image';
+            container.style.width = '100%';
+            container.style.height = 'auto';
+            container.style.overflow = 'hidden';
+            wpContentContainer = productThumbnail[0];
+            wpContentContainer.insertBefore(container, wpContentContainer.firstChild);
+            root = (0, _element.createRoot)(container);
+            root.render(/*#__PURE__*/_react.default.createElement(_unifySingleProductImages.default, {
+              productsImages: response.data.product_images,
+              setProductImages: setProductImages,
+              onClose: function onClose() {
+                return window.location.reload();
+              }
+            }));
+          }
+        case 2:
+          productGallery = $('#woocommerce-product-images > .inside');
+          if (!productGallery.length) {
+            _context2.next = 4;
+            break;
+          }
+          setConfig();
+          _urlParams = new URLSearchParams(window.location.search);
+          _postId = _urlParams.get('post');
+          _context2.next = 3;
+          return $.post(window.UnifyProductImagesConfig.get_product_images_url, {
+            action: 'elementor-ai-get-product-images',
+            nonce: window.UnifyProductImagesConfig.nonce,
+            post_ids: [_postId],
+            is_galley_only: true
+          });
+        case 3:
+          _response = _context2.sent;
+          if (_response.success && (_response$data3 = _response.data) !== null && _response$data3 !== void 0 && (_response$data3 = _response$data3.product_images) !== null && _response$data3 !== void 0 && _response$data3.length) {
+            window.EDITOR_SESSION_ID = (0, _requestsIds.getUniqueId)('woocommerce-unify-single-product-images');
+            _container = document.createElement('div');
+            _container.id = 'e-ai-woocommerce-unify-single-product-images';
+            _container.style.width = '100%';
+            _container.style.height = 'auto';
+            _container.style.overflow = 'hidden';
+            _wpContentContainer = productGallery[0];
+            _wpContentContainer.insertBefore(_container, _wpContentContainer.firstChild);
+            _root = (0, _element.createRoot)(_container);
+            _root.render(/*#__PURE__*/_react.default.createElement(_unifySingleProductImages.default, {
+              productsImages: _response.data.product_images,
+              setProductImages: setProductImages,
+              onClose: function onClose() {
+                return window.location.reload();
+              },
+              isProductGallery: true
+            }));
+          }
+        case 4:
+        case "end":
+          return _context2.stop();
       }
-    });
-  }
-  if ((_wp2 = wp) !== null && _wp2 !== void 0 && (_wp2 = _wp2.media) !== null && _wp2 !== void 0 && (_wp2 = _wp2.view) !== null && _wp2 !== void 0 && (_wp2 = _wp2.Attachment) !== null && _wp2 !== void 0 && (_wp2 = _wp2.Details) !== null && _wp2 !== void 0 && _wp2.TwoColumn) {
-    wp.media.view.Attachment.Details.TwoColumn = wp.media.view.Attachment.Details.TwoColumn.extend({
-      template: function template(view) {
-        var html = wp.media.template('attachment-details-two-column')(view);
-        var content = document.createElement('div');
-        content.innerHTML = html;
-        var details = content.querySelector('.attachment-actions');
-        if (!details) {
-          return content.innerHTML;
-        }
-        var container = document.createElement('div');
-        container.id = 'e-image-ai-attachment-details';
-        details.appendChild(container);
-        addEditorPostIdRequestConstant();
-        window.dispatchEvent(new CustomEvent('renderAttachmentsDetailsEvent'));
-        return content.innerHTML;
-      }
-    });
-  }
-  addEventListener('renderInsertMediaEvent', 'e-image-ai-insert-media', _editLink.default);
-  addEventListener('renderAttachmentsDetailsEvent', 'e-image-ai-attachment-details', _editButton.default);
-  insertStyleTag();
-})();
+    }, _callee2);
+  }));
+  return function (_x) {
+    return _ref.apply(this, arguments);
+  };
+})()(jQuery);
 })();
 
 /******/ })()
 ;
-//# sourceMappingURL=ai-media-library.js.map
+//# sourceMappingURL=ai-unify-product-images.js.map

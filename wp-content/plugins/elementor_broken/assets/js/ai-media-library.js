@@ -277,500 +277,6 @@ var hoverEffectAutocomplete = exports.hoverEffectAutocomplete = [(0, _i18n.__)('
 
 /***/ }),
 
-/***/ "../modules/ai/assets/js/editor/ai-behavior.js":
-/*!*****************************************************!*\
-  !*** ../modules/ai/assets/js/editor/ai-behavior.js ***!
-  \*****************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _classCallCheck2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/classCallCheck */ "../node_modules/@babel/runtime/helpers/classCallCheck.js"));
-var _createClass2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/createClass */ "../node_modules/@babel/runtime/helpers/createClass.js"));
-var _possibleConstructorReturn2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/possibleConstructorReturn */ "../node_modules/@babel/runtime/helpers/possibleConstructorReturn.js"));
-var _getPrototypeOf2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/getPrototypeOf */ "../node_modules/@babel/runtime/helpers/getPrototypeOf.js"));
-var _inherits2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/inherits */ "../node_modules/@babel/runtime/helpers/inherits.js"));
-var _react = _interopRequireDefault(__webpack_require__(/*! elementor-utils/react */ "../assets/dev/js/utils/react.js"));
-var _app = _interopRequireDefault(__webpack_require__(/*! ./app */ "../modules/ai/assets/js/editor/app.js"));
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var _aiExcerpt = _interopRequireDefault(__webpack_require__(/*! ./ai-excerpt */ "../modules/ai/assets/js/editor/ai-excerpt.js"));
-var _useFeaturedImagePrompt = _interopRequireDefault(__webpack_require__(/*! ./hooks/use-featured-image-prompt */ "../modules/ai/assets/js/editor/hooks/use-featured-image-prompt.js"));
-var _components = __webpack_require__(/*! ../media-library/components */ "../modules/ai/assets/js/media-library/components.js");
-var _requestsIds = __webpack_require__(/*! ./context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
-var _react2 = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-function _callSuper(t, o, e) { return o = (0, _getPrototypeOf2.default)(o), (0, _possibleConstructorReturn2.default)(t, _isNativeReflectConstruct() ? Reflect.construct(o, e || [], (0, _getPrototypeOf2.default)(t).constructor) : o.apply(t, e)); }
-function _isNativeReflectConstruct() { try { var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); } catch (t) {} return (_isNativeReflectConstruct = function _isNativeReflectConstruct() { return !!t; })(); }
-var AiBehavior = exports["default"] = /*#__PURE__*/function (_Marionette$Behavior) {
-  function AiBehavior() {
-    (0, _classCallCheck2.default)(this, AiBehavior);
-    return _callSuper(this, AiBehavior, arguments);
-  }
-  (0, _inherits2.default)(AiBehavior, _Marionette$Behavior);
-  return (0, _createClass2.default)(AiBehavior, [{
-    key: "initialize",
-    value: function initialize() {
-      this.type = 'text';
-      this.controlType = 'text';
-      this.buttonLabel = (0, _i18n.__)('Write with AI', 'elementor');
-      this.editButtonLabel = (0, _i18n.__)('Edit with AI', 'elementor');
-      this.isLabelBlock = false;
-      this.additionalOptions = {};
-      this.context = {};
-      this.config = window.ElementorAiConfig;
-    }
-  }, {
-    key: "ui",
-    value: function ui() {
-      return {
-        aiButton: '.e-ai-button'
-      };
-    }
-  }, {
-    key: "events",
-    value: function events() {
-      return {
-        'click @ui.aiButton': 'onAiButtonClick'
-      };
-    }
-  }, {
-    key: "getTextualContent",
-    value: function getTextualContent() {
-      var _window$elementor$$pr;
-      var pageTextContent = [];
-
-      // Use elementorFrontend to loop through all the elements in the Elementor editor
-      var clonedCurrentLayout = (_window$elementor$$pr = window.elementor.$previewContents[0]) === null || _window$elementor$$pr === void 0 ? void 0 : _window$elementor$$pr.cloneNode(true);
-      clonedCurrentLayout.querySelectorAll('.elementor-editor-element-settings, #elementor-add-new-section, .elementor-add-section-inner, header, footer').forEach(function (handle) {
-        return handle.remove();
-      });
-      var _walkDOM = function walkDOM(node) {
-        var _node$classList;
-        var ancestorOfElementorElement = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
-        ancestorOfElementorElement = ((_node$classList = node.classList) === null || _node$classList === void 0 ? void 0 : _node$classList.contains('elementor-element')) || ancestorOfElementorElement;
-        // Check if the node type is TEXT_NODE
-        if (Node.TEXT_NODE === node.nodeType && ancestorOfElementorElement) {
-          var _node$textContent;
-          var cleanText = ((_node$textContent = node.textContent) !== null && _node$textContent !== void 0 ? _node$textContent : '').trim().replace(/\t+/g, '\t').replace(/\n+/g, '\n').replace(/\s+/g, ' ');
-          if (cleanText) {
-            pageTextContent.push(cleanText);
-          }
-        } else {
-          // If not a text node, iterate over its child nodes
-          node.childNodes.forEach(function (child) {
-            return _walkDOM(child, ancestorOfElementorElement);
-          });
-        }
-      };
-      _walkDOM(clonedCurrentLayout);
-
-      // Trim any extra whitespace
-      return pageTextContent.join('\n');
-    }
-  }, {
-    key: "onAiButtonClick",
-    value: function onAiButtonClick(event) {
-      var _elementor, _elementor$getPrefere;
-      event.stopPropagation();
-      var colorScheme = ((_elementor = elementor) === null || _elementor === void 0 || (_elementor$getPrefere = _elementor.getPreferences) === null || _elementor$getPrefere === void 0 ? void 0 : _elementor$getPrefere.call(_elementor, 'ui_theme')) || 'auto';
-      var isRTL = elementorCommon.config.isRTL;
-      var rootElement = document.createElement('div');
-      document.body.append(rootElement);
-      window.elementorAiCurrentContext = this.getOption('context');
-      var _ReactUtils$render = _react.default.render(this.getElementToRender(rootElement, colorScheme, isRTL), rootElement),
-        unmount = _ReactUtils$render.unmount;
-      this.unmount = unmount;
-    }
-  }, {
-    key: "getElementToRender",
-    value: function getElementToRender(rootElement, colorScheme, isRTL) {
-      var _this = this;
-      var onClose = function onClose() {
-        _this.handleClose();
-        rootElement.remove();
-      };
-      if ('post_featured_image' === this.options.context.controlName) {
-        var FEATURED_IMAGE_RATIO = '4:3';
-        return /*#__PURE__*/_react2.default.createElement(_components.AIMediaGenerateApp, {
-          onClose: onClose,
-          predefinedPrompt: this.getTextualContent(),
-          textToImageHook: _useFeaturedImagePrompt.default,
-          getControlValue: this.getOption('getControlValue'),
-          setControlValue: this.getOption('setControlValue'),
-          initialSettings: {
-            aspectRatio: FEATURED_IMAGE_RATIO
-          }
-        });
-      }
-      if ('excerpt' === this.getOption('type')) {
-        return /*#__PURE__*/_react2.default.createElement(_requestsIds.RequestIdsProvider, null, /*#__PURE__*/_react2.default.createElement(_aiExcerpt.default, {
-          onClose: onClose,
-          currExcerpt: this.getOption('getControlValue')(),
-          updateExcerpt: this.getOption('setControlValue'),
-          postTextualContent: this.getTextualContent()
-        }));
-      }
-      return /*#__PURE__*/_react2.default.createElement(_app.default, {
-        type: this.getOption('type'),
-        controlType: this.getOption('controlType'),
-        getControlValue: this.getOption('getControlValue'),
-        setControlValue: this.getOption('setControlValue'),
-        additionalOptions: this.getOption('additionalOptions'),
-        onClose: onClose,
-        colorScheme: colorScheme,
-        isRTL: isRTL
-      });
-    }
-  }, {
-    key: "handleClose",
-    value: function handleClose() {
-      if (this.unmount) {
-        this.unmount();
-      }
-    }
-  }, {
-    key: "getAiButtonLabel",
-    value: function getAiButtonLabel() {
-      var _this$getOption;
-      var defaultValue = (_this$getOption = this.getOption('additionalOptions')) === null || _this$getOption === void 0 ? void 0 : _this$getOption.defaultValue;
-      var currentValue = this.getOption('getControlValue')();
-      var isMedia = 'media' === this.getOption('type');
-      var isDefaultValue = !isMedia && defaultValue === currentValue || isMedia && (currentValue === null || currentValue === void 0 ? void 0 : currentValue.url) === (defaultValue === null || defaultValue === void 0 ? void 0 : defaultValue.url);
-      return isDefaultValue ? this.getOption('buttonLabel') : this.getOption('editButtonLabel');
-    }
-  }, {
-    key: "onRender",
-    value: function onRender() {
-      var isPromotion = !this.config.is_get_started;
-      var buttonLabel = this.getAiButtonLabel();
-      var buttonClass = 'e-ai-button';
-      if (this.getOption('additionalOptions').buttonBorder) {
-        buttonClass += ' e-ai-border-button';
-      }
-      var $button = jQuery('<button>', {
-        class: buttonClass
-      });
-      if (!isPromotion) {
-        $button.addClass('e-active');
-      }
-      $button.html('<i class="eicon-ai"></i>');
-      if (this.getOption('isLabelBlock') && isPromotion) {
-        $button.append(' ' + buttonLabel);
-      } else {
-        $button.tipsy({
-          gravity: 's',
-          title: function title() {
-            return buttonLabel;
-          }
-        });
-      }
-      var $wrap = this.$el.find('.elementor-control-responsive-switchers');
-      if (!$wrap.length) {
-        $wrap = this.$el.find('.elementor-control-title');
-      }
-      $wrap.after($button);
-    }
-  }]);
-}(Marionette.Behavior);
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/ai-excerpt.js":
-/*!****************************************************!*\
-  !*** ../modules/ai/assets/js/editor/ai-excerpt.js ***!
-  \****************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
-var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
-var _useUserInfo2 = _interopRequireDefault(__webpack_require__(/*! ./hooks/use-user-info */ "../modules/ai/assets/js/editor/hooks/use-user-info.js"));
-var _useExcerptPrompt2 = _interopRequireDefault(__webpack_require__(/*! ./hooks/use-excerpt-prompt */ "../modules/ai/assets/js/editor/hooks/use-excerpt-prompt.js"));
-var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
-var _element = __webpack_require__(/*! @wordpress/element */ "../node_modules/@wordpress/element/build-module/index.js");
-var _app = _interopRequireDefault(__webpack_require__(/*! ./app */ "../modules/ai/assets/js/editor/app.js"));
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js"));
-var _requestsIds = __webpack_require__(/*! ./context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
-function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
-var AIExcerpt = function AIExcerpt(_ref) {
-  var onClose = _ref.onClose,
-    currExcerpt = _ref.currExcerpt,
-    updateExcerpt = _ref.updateExcerpt,
-    postTextualContent = _ref.postTextualContent;
-  var _useUserInfo = (0, _useUserInfo2.default)(true),
-    isLoadingUserInfo = _useUserInfo.isLoading,
-    isConnected = _useUserInfo.isConnected,
-    isGetStarted = _useUserInfo.isGetStarted,
-    connectUrl = _useUserInfo.connectUrl,
-    fetchData = _useUserInfo.fetchData,
-    hasSubscription = _useUserInfo.hasSubscription,
-    credits = _useUserInfo.credits,
-    initialUsagePercentage = _useUserInfo.usagePercentage;
-  var _useExcerptPrompt = (0, _useExcerptPrompt2.default)({
-      result: currExcerpt,
-      credits: credits
-    }),
-    newExcerpt = _useExcerptPrompt.data,
-    error = _useExcerptPrompt.error,
-    send = _useExcerptPrompt.send;
-  var _useRequestIds = (0, _requestsIds.useRequestIds)(),
-    updateUsagePercentage = _useRequestIds.updateUsagePercentage,
-    usagePercentage = _useRequestIds.usagePercentage;
-  var _useState = (0, _react.useState)(false),
-    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
-    isInitUsageDone = _useState2[0],
-    setIsInitUsageDone = _useState2[1];
-  (0, _element.useEffect)(function () {
-    if (!isInitUsageDone && !isLoadingUserInfo && (initialUsagePercentage || 0 === initialUsagePercentage)) {
-      updateUsagePercentage(initialUsagePercentage);
-      setIsInitUsageDone(true);
-    }
-  }, [isLoadingUserInfo, initialUsagePercentage, isInitUsageDone, updateUsagePercentage]);
-  var generateExcerptOnce = (0, _react.useRef)(false);
-  var _useState3 = (0, _react.useState)(true),
-    _useState4 = (0, _slicedToArray2.default)(_useState3, 2),
-    isLoadingCombined = _useState4[0],
-    setIsLoadingCombined = _useState4[1];
-  var initHook = function initHook() {
-    return {
-      isLoading: isLoadingCombined,
-      isConnected: isConnected,
-      isGetStarted: isGetStarted,
-      connectUrl: connectUrl,
-      fetchData: fetchData,
-      hasSubscription: hasSubscription,
-      credits: credits,
-      usagePercentage: usagePercentage
-    };
-  };
-  var fetchAiExcerpt = (0, _element.useCallback)(/*#__PURE__*/(0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee() {
-    return _regenerator.default.wrap(function (_context) {
-      while (1) switch (_context.prev = _context.next) {
-        case 0:
-          if (!(send && postTextualContent)) {
-            _context.next = 1;
-            break;
-          }
-          generateExcerptOnce.current = true;
-          _context.next = 1;
-          return send({
-            content: postTextualContent
-          }).finally(function () {
-            setIsLoadingCombined(false);
-          });
-        case 1:
-        case "end":
-          return _context.stop();
-      }
-    }, _callee);
-  })), [postTextualContent, send]);
-  (0, _element.useEffect)(function () {
-    if (!generateExcerptOnce.current && isConnected && isGetStarted) {
-      fetchAiExcerpt();
-    }
-  }, [fetchAiExcerpt, isConnected, isGetStarted]);
-  (0, _element.useEffect)(function () {
-    if (!isLoadingUserInfo && (!isConnected || !isGetStarted)) {
-      setIsLoadingCombined(false);
-    }
-  }, [isConnected, isGetStarted, isLoadingUserInfo]);
-  var isRTL = elementorCommon.config.isRTL;
-  return /*#__PURE__*/_react.default.createElement(_react.default.Fragment, null, /*#__PURE__*/_react.default.createElement(_app.default, {
-    type: 'text',
-    getControlValue: function getControlValue() {
-      return newExcerpt.result ? newExcerpt : currExcerpt;
-    },
-    setControlValue: function setControlValue(value) {
-      return updateExcerpt(value);
-    },
-    onClose: onClose,
-    isRTL: isRTL,
-    additionalOptions: {
-      loadingTitle: (0, _i18n.__)('Analyzing your post to craft an excerpt...', 'elementor'),
-      useCustomInit: initHook,
-      initError: error,
-      initRetry: fetchAiExcerpt
-    }
-  }));
-};
-AIExcerpt.propTypes = {
-  onClose: _propTypes.default.func.isRequired,
-  updateExcerpt: _propTypes.default.func.isRequired,
-  currExcerpt: _propTypes.default.string.isRequired,
-  postTextualContent: _propTypes.default.string.isRequired
-};
-var _default = exports["default"] = AIExcerpt;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/ai-get-started-connect.js":
-/*!****************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/ai-get-started-connect.js ***!
-  \****************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports.AiGetStartedConnect = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
-var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
-var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
-var _useUserInfo2 = _interopRequireDefault(__webpack_require__(/*! ./hooks/use-user-info */ "../modules/ai/assets/js/editor/hooks/use-user-info.js"));
-var _loader = _interopRequireDefault(__webpack_require__(/*! ./components/loader */ "../modules/ai/assets/js/editor/components/loader.js"));
-var _editorIntegration = __webpack_require__(/*! ./utils/editor-integration */ "../modules/ai/assets/js/editor/utils/editor-integration.js");
-var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js"));
-var _wizardDialogWrapper = __webpack_require__(/*! ./components/wizard-dialog-wrapper */ "../modules/ai/assets/js/editor/components/wizard-dialog-wrapper.js");
-var _connectAndGetStarted = _interopRequireDefault(__webpack_require__(/*! ./pages/connect/connect-and-get-started */ "../modules/ai/assets/js/editor/pages/connect/connect-and-get-started.js"));
-var _api = __webpack_require__(/*! ./api */ "../modules/ai/assets/js/editor/api/index.js");
-var _aiPromotionInfotipWrapper = _interopRequireDefault(__webpack_require__(/*! ./components/ai-promotion-infotip-wrapper */ "../modules/ai/assets/js/editor/components/ai-promotion-infotip-wrapper.js"));
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
-function isElementInViewport(el) {
-  var rect = el.getBoundingClientRect();
-  return rect.top >= 0 && rect.left >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) && rect.right <= (window.innerWidth || document.documentElement.clientWidth);
-}
-var AiGetStartedConnect = exports.AiGetStartedConnect = function AiGetStartedConnect(_ref) {
-  var onClose = _ref.onClose,
-    source = _ref.source,
-    newHashOnConnect = _ref.newHashOnConnect;
-  var _useUserInfo = (0, _useUserInfo2.default)(),
-    isLoading = _useUserInfo.isLoading,
-    isConnected = _useUserInfo.isConnected,
-    isGetStarted = _useUserInfo.isGetStarted,
-    connectUrl = _useUserInfo.connectUrl,
-    fetchData = _useUserInfo.fetchData;
-  var _useState = (0, _react.useState)(false),
-    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
-    shouldShowPromotion = _useState2[0],
-    setShouldShowPromotion = _useState2[1];
-  (0, _react.useEffect)(function () {
-    if (isGetStarted && isConnected) {
-      var element = elementorFrontend.elements.$body[0].querySelector('.e-ai-layout-button');
-      if (!isElementInViewport(element)) {
-        element.scrollIntoView({
-          behavior: 'smooth'
-        });
-      }
-      if (newHashOnConnect) {
-        window.location.hash = newHashOnConnect;
-      }
-      setTimeout(function () {
-        setShouldShowPromotion(true);
-      }, 1000);
-    }
-  }, [isGetStarted, isConnected]);
-  if (isLoading) {
-    return /*#__PURE__*/_react.default.createElement(_wizardDialogWrapper.WizardDialogWrapper, {
-      onClose: onClose
-    }, /*#__PURE__*/_react.default.createElement(_loader.default, {
-      BoxProps: {
-        sx: {
-          px: 3
-        }
-      }
-    }));
-  }
-  if (!isConnected || !isGetStarted) {
-    return /*#__PURE__*/_react.default.createElement(_wizardDialogWrapper.WizardDialogWrapper, {
-      onClose: onClose
-    }, /*#__PURE__*/_react.default.createElement(_connectAndGetStarted.default, {
-      connectUrl: connectUrl,
-      isConnected: isConnected,
-      getStartedAction: /*#__PURE__*/(0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee() {
-        return _regenerator.default.wrap(function (_context) {
-          while (1) switch (_context.prev = _context.next) {
-            case 0:
-              _context.next = 1;
-              return (0, _api.setGetStarted)();
-            case 1:
-              fetchData();
-            case 2:
-            case "end":
-              return _context.stop();
-          }
-        }, _callee);
-      })),
-      onSuccess: (/*#__PURE__*/function () {
-        var _ref3 = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee2(data) {
-          return _regenerator.default.wrap(function (_context2) {
-            while (1) switch (_context2.prev = _context2.next) {
-              case 0:
-                (0, _editorIntegration.onConnect)(data);
-                fetchData();
-                _context2.next = 1;
-                return (0, _api.setGetStarted)();
-              case 1:
-                fetchData();
-              case 2:
-              case "end":
-                return _context2.stop();
-            }
-          }, _callee2);
-        }));
-        return function (_x) {
-          return _ref3.apply(this, arguments);
-        };
-      }())
-    }));
-  }
-  if (shouldShowPromotion) {
-    var _elementor, _elementor$getPrefere;
-    var element = window.elementorFrontend.elements.$body[0].querySelector('.e-ai-layout-button');
-    var _document$querySelect = document.querySelector('#elementor-preview-iframe').getBoundingClientRect(),
-      canvasOffsetX = _document$querySelect.x,
-      canvasOffsetY = _document$querySelect.y;
-    return /*#__PURE__*/_react.default.createElement(_aiPromotionInfotipWrapper.default, {
-      "test-id": "ai-promotion-infotip-wrapper",
-      source: source,
-      anchor: element,
-      clickAction: function clickAction() {
-        element.click();
-      },
-      header: (0, _i18n.__)('Create any layout with a prompt', 'elementor'),
-      contentText: (0, _i18n.__)('Now you can generate any layout or container for your website’s design.', 'elementor'),
-      mainActionText: (0, _i18n.__)('Try it', 'elementor'),
-      controlType: 'container',
-      unmountAction: onClose,
-      colorScheme: ((_elementor = elementor) === null || _elementor === void 0 || (_elementor$getPrefere = _elementor.getPreferences) === null || _elementor$getPrefere === void 0 ? void 0 : _elementor$getPrefere.call(_elementor, 'ui_theme')) || 'auto',
-      isRTL: elementorCommon.config.isRTL,
-      placement: 'top',
-      offset: {
-        x: canvasOffsetX,
-        y: canvasOffsetY
-      }
-    });
-  }
-};
-AiGetStartedConnect.propTypes = {
-  onClose: _propTypes.default.func.isRequired,
-  source: _propTypes.default.string.isRequired,
-  newHashOnConnect: _propTypes.default.string
-};
-
-/***/ }),
-
 /***/ "../modules/ai/assets/js/editor/api/index.js":
 /*!***************************************************!*\
   !*** ../modules/ai/assets/js/editor/api/index.js ***!
@@ -1020,295 +526,6 @@ App.propTypes = {
   isRTL: _propTypes.default.bool
 };
 var _default = exports["default"] = App;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/components/ai-promotion-infotip-content.js":
-/*!*********************************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/components/ai-promotion-infotip-content.js ***!
-  \*********************************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-/* provided dependency */ var PropTypes = __webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js");
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var AiPromotionInfotipContent = function AiPromotionInfotipContent(props) {
-  return /*#__PURE__*/_react.default.createElement(_ui.Card, {
-    sx: {
-      width: 300
-    },
-    elevation: 0
-  }, /*#__PURE__*/_react.default.createElement(_ui.CardHeader, {
-    subheader: "ELEMENTOR AI"
-  }), /*#__PURE__*/_react.default.createElement(_ui.CardContent, {
-    sx: {
-      pt: 1
-    }
-  }, /*#__PURE__*/_react.default.createElement(_ui.Typography, {
-    variant: "subtitle2",
-    color: "text.secondary",
-    sx: {
-      pb: 0.5
-    }
-  }, props.header), /*#__PURE__*/_react.default.createElement(_ui.Typography, {
-    variant: "body2",
-    color: "text.secondary"
-  }, props.contentText)), /*#__PURE__*/_react.default.createElement(_ui.CardActions, {
-    disableSpacing: true,
-    sx: {
-      justifyContent: 'flex-end',
-      gap: 1
-    }
-  }, /*#__PURE__*/_react.default.createElement(_ui.Button, {
-    onClick: function onClick() {
-      return props.onClose();
-    },
-    color: "secondary"
-  }, (0, _i18n.__)('Not Now', 'elementor')), /*#__PURE__*/_react.default.createElement(_ui.Button, {
-    onClick: function onClick() {
-      return props.onClick();
-    },
-    variant: "contained"
-  }, props.mainActionText)));
-};
-AiPromotionInfotipContent.propTypes = {
-  header: PropTypes.string,
-  contentText: PropTypes.string,
-  onClick: PropTypes.func,
-  onClose: PropTypes.func,
-  mainActionText: PropTypes.string
-};
-var _default = exports["default"] = AiPromotionInfotipContent;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/components/ai-promotion-infotip-wrapper.js":
-/*!*********************************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/components/ai-promotion-infotip-wrapper.js ***!
-  \*********************************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-/* provided dependency */ var PropTypes = __webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js");
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var _aiPromotionInfotip = _interopRequireDefault(__webpack_require__(/*! ./ai-promotion-infotip */ "../modules/ai/assets/js/editor/components/ai-promotion-infotip.js"));
-var _aiPromotionInfotipContent = _interopRequireDefault(__webpack_require__(/*! ./ai-promotion-infotip-content */ "../modules/ai/assets/js/editor/components/ai-promotion-infotip-content.js"));
-var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
-var _useIntroduction2 = _interopRequireDefault(__webpack_require__(/*! ../hooks/use-introduction */ "../modules/ai/assets/js/editor/hooks/use-introduction.js"));
-var _focusOutListener = __webpack_require__(/*! ../helpers/focus-out-listener */ "../modules/ai/assets/js/editor/helpers/focus-out-listener.js");
-var AiPromotionInfotipWrapper = function AiPromotionInfotipWrapper(_ref) {
-  var anchor = _ref.anchor,
-    header = _ref.header,
-    contentText = _ref.contentText,
-    controlType = _ref.controlType,
-    unmountAction = _ref.unmountAction,
-    colorScheme = _ref.colorScheme,
-    isRTL = _ref.isRTL,
-    clickAction = _ref.clickAction,
-    placement = _ref.placement,
-    offset = _ref.offset,
-    mainActionText = _ref.mainActionText,
-    source = _ref.source,
-    _onFocusOut = _ref.onFocusOut;
-  var focusOutListener = (0, _focusOutListener.useFocusOutListener)();
-  var _useIntroduction = (0, _useIntroduction2.default)("ai_get_started_introduction_".concat(controlType, "_").concat(source)),
-    isViewed = _useIntroduction.isViewed,
-    markAsViewed = _useIntroduction.markAsViewed;
-  if (isViewed) {
-    return;
-  }
-  return /*#__PURE__*/_react.default.createElement(_ui.DirectionProvider, {
-    rtl: isRTL
-  }, /*#__PURE__*/_react.default.createElement(_ui.ThemeProvider, {
-    colorScheme: colorScheme
-  }, /*#__PURE__*/_react.default.createElement(_focusOutListener.FocusOutListener, {
-    listener: focusOutListener,
-    onFocusOut: function onFocusOut() {
-      if (_onFocusOut) {
-        _onFocusOut();
-      } else {
-        markAsViewed();
-        unmountAction();
-      }
-    }
-  }, /*#__PURE__*/_react.default.createElement(_aiPromotionInfotip.default, {
-    anchor: anchor,
-    focusOutListener: focusOutListener,
-    placement: placement,
-    offset: offset,
-    content: /*#__PURE__*/_react.default.createElement(_aiPromotionInfotipContent.default, {
-      focusOutListener: focusOutListener,
-      header: header,
-      contentText: contentText,
-      mainActionText: mainActionText,
-      onClose: function onClose() {
-        markAsViewed();
-        focusOutListener.remove();
-        unmountAction();
-      },
-      onClick: function onClick() {
-        markAsViewed();
-        focusOutListener.remove();
-        unmountAction();
-        if (clickAction) {
-          clickAction();
-        } else {
-          anchor.click();
-        }
-      }
-    })
-  }))));
-};
-AiPromotionInfotipWrapper.propTypes = {
-  anchor: PropTypes.object,
-  header: PropTypes.string,
-  contentText: PropTypes.string,
-  controlType: PropTypes.string,
-  unmountAction: PropTypes.func,
-  colorScheme: PropTypes.string,
-  isRTL: PropTypes.bool,
-  clickAction: PropTypes.func,
-  placement: PropTypes.string,
-  offset: PropTypes.object,
-  mainActionText: PropTypes.string,
-  source: PropTypes.string,
-  onFocusOut: PropTypes.func
-};
-var _default = exports["default"] = AiPromotionInfotipWrapper;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/components/ai-promotion-infotip.js":
-/*!*************************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/components/ai-promotion-infotip.js ***!
-  \*************************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-/* provided dependency */ var PropTypes = __webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js");
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = AiPromotionInfotip;
-var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
-var StyledPopper = (0, _ui.styled)(_ui.Popper)(function (_ref) {
-  var theme = _ref.theme;
-  return {
-    '& .MuiTooltip-tooltip': {
-      width: 500,
-      minHeight: 50,
-      padding: 0,
-      backgroundColor: theme.palette.background.paper,
-      color: theme.palette.text.primary,
-      // The shadow angle should guarantee that the arrow is visible clearly.
-      boxShadow: '0px -6px 10px 2px rgba(0,0,0,0.025),6px 0px 10px 2px rgba(0,0,0,0.025),-6px 0px 10px 2px rgba(0,0,0,0.025),0px 6px 10px 2px rgba(0,0,0,0.025)'
-    },
-    '& .MuiTooltip-arrow': {
-      color: theme.palette.background.paper,
-      // Arrow size.
-      fontSize: '1.2rem'
-    },
-    '&.MuiTooltip-popper .MuiTooltip-tooltip.MuiTooltip-tooltipPlacementBottom': {
-      marginTop: theme.spacing(2)
-    },
-    '&.MuiTooltip-popper .MuiTooltip-tooltip.MuiTooltip-tooltipPlacementRight': {
-      marginLeft: theme.spacing(2)
-    },
-    '&.MuiTooltip-popper .MuiTooltip-tooltip.MuiTooltip-tooltipPlacementLeft': {
-      marginRight: theme.spacing(2)
-    },
-    '&.MuiTooltip-popper .MuiTooltip-tooltip.MuiTooltip-tooltipPlacementTop': {
-      marginBottom: theme.spacing(2)
-    }
-  };
-});
-function AiPromotionInfotip(_ref2) {
-  var anchor = _ref2.anchor,
-    content = _ref2.content,
-    focusOutListener = _ref2.focusOutListener,
-    placement = _ref2.placement,
-    _ref2$offset = _ref2.offset,
-    offset = _ref2$offset === void 0 ? {
-      x: 0,
-      y: 0
-    } : _ref2$offset;
-  var positionRef = _react.default.useRef({
-    x: 0,
-    y: 0,
-    width: 0,
-    height: 0
-  });
-  var popperRef = _react.default.useRef(null);
-  var showTooltip = function showTooltip() {
-    var _anchor$getBoundingCl = anchor.getBoundingClientRect(),
-      x = _anchor$getBoundingCl.x,
-      y = _anchor$getBoundingCl.y,
-      width = _anchor$getBoundingCl.width,
-      height = _anchor$getBoundingCl.height;
-    positionRef.current = {
-      x: x + offset.x,
-      y: y + offset.y,
-      width: width,
-      height: height
-    };
-    if (null === popperRef.current) {
-      return;
-    }
-    popperRef.current.update();
-  };
-  _react.default.useEffect(function () {
-    showTooltip();
-  }, []);
-  return /*#__PURE__*/_react.default.createElement(_ui.Tooltip, {
-    arrow: true,
-    open: true,
-    title: content,
-    placement: placement || 'left',
-    PopperComponent: StyledPopper,
-    PopperProps: {
-      onClick: function onClick() {
-        return focusOutListener.reset();
-      },
-      popperRef: popperRef,
-      anchorEl: {
-        getBoundingClientRect: function getBoundingClientRect() {
-          return new DOMRect(positionRef.current.x, positionRef.current.y, positionRef.current.width, positionRef.current.height);
-        }
-      }
-    }
-  }, /*#__PURE__*/_react.default.createElement("div", {
-    style: {
-      display: 'none'
-    }
-  }));
-}
-AiPromotionInfotip.propTypes = {
-  anchor: PropTypes.object.isRequired,
-  content: PropTypes.object.isRequired,
-  focusOutListener: PropTypes.object.isRequired,
-  placement: PropTypes.string,
-  offset: PropTypes.object
-};
 
 /***/ }),
 
@@ -4150,39 +3367,6 @@ var _default = exports["default"] = VoicePromotionAlert;
 
 /***/ }),
 
-/***/ "../modules/ai/assets/js/editor/components/wizard-dialog-wrapper.js":
-/*!**************************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/components/wizard-dialog-wrapper.js ***!
-  \**************************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-/* provided dependency */ var PropTypes = __webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js");
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports.WizardDialogWrapper = void 0;
-var _wizardDialog = _interopRequireDefault(__webpack_require__(/*! ./wizard-dialog */ "../modules/ai/assets/js/editor/components/wizard-dialog.js"));
-var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var WizardDialogWrapper = exports.WizardDialogWrapper = function WizardDialogWrapper(props) {
-  return /*#__PURE__*/_react.default.createElement(_wizardDialog.default, {
-    onClose: props.onClose
-  }, /*#__PURE__*/_react.default.createElement(_wizardDialog.default.Header, {
-    onClose: props.onClose
-  }), /*#__PURE__*/_react.default.createElement(_wizardDialog.default.Content, {
-    dividers: true
-  }, props.children));
-};
-WizardDialogWrapper.propTypes = {
-  onClose: PropTypes.func.isRequired,
-  children: PropTypes.node.isRequired
-};
-
-/***/ }),
-
 /***/ "../modules/ai/assets/js/editor/components/wizard-dialog.js":
 /*!******************************************************************!*\
   !*** ../modules/ai/assets/js/editor/components/wizard-dialog.js ***!
@@ -4410,82 +3594,6 @@ var FREE_TRIAL_FEATURES_NAMES = exports.FREE_TRIAL_FEATURES_NAMES = {
   CODE: __('Code', 'elementor'),
   CONTAINERS: __('Containers', 'elementor'),
   ANIMATION: __('Animation', 'elementor')
-};
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/helpers/focus-out-listener.js":
-/*!********************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/helpers/focus-out-listener.js ***!
-  \********************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-/* provided dependency */ var PropTypes = __webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js");
-
-
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports.FocusOutListener = FocusOutListener;
-exports.useFocusOutListener = useFocusOutListener;
-var React = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
-function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
-function FocusOutListener(_ref) {
-  var children = _ref.children,
-    listener = _ref.listener,
-    onFocusOut = _ref.onFocusOut;
-  var indicatorRef = listener.indicatorRef,
-    reset = listener.reset,
-    remove = listener.remove,
-    runAction = listener.runAction;
-  React.useEffect(function () {
-    reset();
-    return remove();
-  }, []);
-  return /*#__PURE__*/React.createElement(React.Fragment, null, children, /*#__PURE__*/React.createElement("input", {
-    style: {
-      width: 0,
-      height: 0,
-      padding: 0,
-      margin: 0,
-      outline: 0,
-      border: 0,
-      opacity: 0,
-      position: 'fixed'
-    },
-    onFocus: remove,
-    onBlur: function onBlur() {
-      return runAction(onFocusOut);
-    },
-    ref: indicatorRef
-  }));
-}
-function useFocusOutListener() {
-  var focusOutTimeout = React.useRef(null);
-  var indicatorRef = React.useRef(null);
-  var reset = function reset() {
-    var _indicatorRef$current;
-    return (_indicatorRef$current = indicatorRef.current) === null || _indicatorRef$current === void 0 ? void 0 : _indicatorRef$current.focus();
-  };
-  var remove = function remove() {
-    return clearTimeout(focusOutTimeout.current);
-  };
-  var runAction = function runAction(callback) {
-    focusOutTimeout.current = setTimeout(callback, 250);
-  };
-  return {
-    indicatorRef: indicatorRef,
-    reset: reset,
-    remove: remove,
-    runAction: runAction
-  };
-}
-FocusOutListener.propTypes = {
-  children: PropTypes.node,
-  listener: PropTypes.object,
-  onFocusOut: PropTypes.func
 };
 
 /***/ }),
@@ -4886,86 +3994,6 @@ var useDeletePromptHistoryItem = function useDeletePromptHistoryItem() {
   };
 };
 var _default = exports["default"] = useDeletePromptHistoryItem;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/hooks/use-excerpt-prompt.js":
-/*!******************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/hooks/use-excerpt-prompt.js ***!
-  \******************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
-var _api = __webpack_require__(/*! ../api */ "../modules/ai/assets/js/editor/api/index.js");
-var _usePrompt = _interopRequireDefault(__webpack_require__(/*! ./use-prompt */ "../modules/ai/assets/js/editor/hooks/use-prompt.js"));
-var useExcerptPrompt = function useExcerptPrompt(initialValue) {
-  return (0, _usePrompt.default)(/*#__PURE__*/function () {
-    var _ref = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee(payload) {
-      return _regenerator.default.wrap(function (_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            return _context.abrupt("return", (0, _api.getExcerpt)(payload));
-          case 1:
-          case "end":
-            return _context.stop();
-        }
-      }, _callee);
-    }));
-    return function (_x) {
-      return _ref.apply(this, arguments);
-    };
-  }(), initialValue);
-};
-var _default = exports["default"] = useExcerptPrompt;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/hooks/use-featured-image-prompt.js":
-/*!*************************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/hooks/use-featured-image-prompt.js ***!
-  \*************************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
-var _api = __webpack_require__(/*! ../api */ "../modules/ai/assets/js/editor/api/index.js");
-var _useImagePrompt = _interopRequireDefault(__webpack_require__(/*! ../pages/form-media/hooks/use-image-prompt */ "../modules/ai/assets/js/editor/pages/form-media/hooks/use-image-prompt.js"));
-var useFeaturedImagePrompt = function useFeaturedImagePrompt(initialValue) {
-  return (0, _useImagePrompt.default)(/*#__PURE__*/function () {
-    var _ref = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee(payload) {
-      return _regenerator.default.wrap(function (_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            return _context.abrupt("return", (0, _api.getFeaturedImage)(payload));
-          case 1:
-          case "end":
-            return _context.stop();
-        }
-      }, _callee);
-    }));
-    return function (_x) {
-      return _ref.apply(this, arguments);
-    };
-  }(), initialValue);
-};
-var _default = exports["default"] = useFeaturedImagePrompt;
 
 /***/ }),
 
@@ -6761,68 +5789,6 @@ var _default = exports["default"] = ZoomInIcon;
 
 /***/ }),
 
-/***/ "../modules/ai/assets/js/editor/integration/navigator/apply-ai-titles-to-navigator-behaviour.js":
-/*!******************************************************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/integration/navigator/apply-ai-titles-to-navigator-behaviour.js ***!
-  \******************************************************************************************************/
-/***/ ((__unused_webpack_module, exports) => {
-
-"use strict";
-
-
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var ApplyAiTitlesNavigatorBehavior;
-ApplyAiTitlesNavigatorBehavior = Marionette.Behavior.extend({
-  ui: {
-    aiTitlesButton: '#elementor-navigator__ai-titles'
-  },
-  events: {
-    'click @ui.aiTitlesButton': 'aiTitleClickHandler'
-  },
-  initialize: function initialize() {
-    try {
-      this.getTemplate();
-    } catch (e) {
-      this.hasTemplate = false;
-    }
-  },
-  getTemplate: function getTemplate() {
-    var $button = jQuery('<button>', {
-      id: 'elementor-navigator__ai-titles'
-    });
-    $button.html('<i class="eicon-ai"></i>');
-    return $button[0].outerHTML;
-  },
-  aiTitleClickHandler: function aiTitleClickHandler() {
-    window.location.hash = 'welcome-ai-return-to-ai-titles';
-    window.addEventListener('hashchange', this.handleHashChange.bind(this));
-  },
-  handleHashChange: function handleHashChange() {
-    var _elementorCommon$conf;
-    if ((_elementorCommon$conf = elementorCommon.config.library_connect) !== null && _elementorCommon$conf !== void 0 && _elementorCommon$conf.is_connected && window.location.hash.includes('ai-titles')) {
-      window.location.hash = '';
-      window.location.reload();
-    }
-  },
-  onShow: function onShow() {
-    var _elementorCommon$conf2;
-    if ((_elementorCommon$conf2 = elementorCommon.config.library_connect) !== null && _elementorCommon$conf2 !== void 0 && _elementorCommon$conf2.is_connected) {
-      this.ui.aiTitlesButton.remove();
-    } else {
-      var $targetElement = this.view.$el.find('#elementor-navigator__toggle-all');
-      if ($targetElement.length) {
-        $targetElement.after(this.getTemplate());
-      }
-    }
-  }
-});
-var _default = exports["default"] = ApplyAiTitlesNavigatorBehavior;
-
-/***/ }),
-
 /***/ "../modules/ai/assets/js/editor/layout-app-wrapper.js":
 /*!************************************************************!*\
   !*** ../modules/ai/assets/js/editor/layout-app-wrapper.js ***!
@@ -7023,301 +5989,6 @@ LayoutContent.propTypes = {
   attachments: _propTypes.default.arrayOf(_attachment.AttachmentPropType)
 };
 var _default = exports["default"] = LayoutContent;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/module.js":
-/*!************************************************!*\
-  !*** ../modules/ai/assets/js/editor/module.js ***!
-  \************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ "../node_modules/@babel/runtime/regenerator/index.js"));
-var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ "../node_modules/@babel/runtime/helpers/defineProperty.js"));
-var _classCallCheck2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/classCallCheck */ "../node_modules/@babel/runtime/helpers/classCallCheck.js"));
-var _createClass2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/createClass */ "../node_modules/@babel/runtime/helpers/createClass.js"));
-var _possibleConstructorReturn2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/possibleConstructorReturn */ "../node_modules/@babel/runtime/helpers/possibleConstructorReturn.js"));
-var _getPrototypeOf2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/getPrototypeOf */ "../node_modules/@babel/runtime/helpers/getPrototypeOf.js"));
-var _inherits2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/inherits */ "../node_modules/@babel/runtime/helpers/inherits.js"));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ "../node_modules/@babel/runtime/helpers/asyncToGenerator.js"));
-var _aiBehavior = _interopRequireDefault(__webpack_require__(/*! ./ai-behavior */ "../modules/ai/assets/js/editor/ai-behavior.js"));
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var _constants = __webpack_require__(/*! ./pages/form-media/constants */ "../modules/ai/assets/js/editor/pages/form-media/constants/index.js");
-var _react2 = _interopRequireDefault(__webpack_require__(/*! elementor-utils/react */ "../assets/dev/js/utils/react.js"));
-var _layoutAppWrapper = _interopRequireDefault(__webpack_require__(/*! ./layout-app-wrapper */ "../modules/ai/assets/js/editor/layout-app-wrapper.js"));
-var _aiGetStartedConnect = __webpack_require__(/*! ./ai-get-started-connect */ "../modules/ai/assets/js/editor/ai-get-started-connect.js");
-var _editorIntegration = __webpack_require__(/*! ./utils/editor-integration */ "../modules/ai/assets/js/editor/utils/editor-integration.js");
-var _api = __webpack_require__(/*! ./api */ "../modules/ai/assets/js/editor/api/index.js");
-var _requestsIds = __webpack_require__(/*! ./context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
-var _applyAiTitlesToNavigatorBehaviour = _interopRequireDefault(__webpack_require__(/*! ./integration/navigator/apply-ai-titles-to-navigator-behaviour */ "../modules/ai/assets/js/editor/integration/navigator/apply-ai-titles-to-navigator-behaviour.js"));
-var _aiPromotion = __webpack_require__(/*! ./utils/ai-promotion */ "../modules/ai/assets/js/editor/utils/ai-promotion.js");
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { (0, _defineProperty2.default)(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _callSuper(t, o, e) { return o = (0, _getPrototypeOf2.default)(o), (0, _possibleConstructorReturn2.default)(t, _isNativeReflectConstruct() ? Reflect.construct(o, e || [], (0, _getPrototypeOf2.default)(t).constructor) : o.apply(t, e)); }
-function _isNativeReflectConstruct() { try { var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); } catch (t) {} return (_isNativeReflectConstruct = function _isNativeReflectConstruct() { return !!t; })(); }
-setTimeout(/*#__PURE__*/(0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee() {
-  var _window$ElementorAiCo;
-  var config, script, _t;
-  return _regenerator.default.wrap(function (_context) {
-    while (1) switch (_context.prev = _context.next) {
-      case 0:
-        if (!('1' !== ((_window$ElementorAiCo = window.ElementorAiConfig) === null || _window$ElementorAiCo === void 0 ? void 0 : _window$ElementorAiCo.is_get_started))) {
-          _context.next = 1;
-          break;
-        }
-        return _context.abrupt("return");
-      case 1:
-        window.EDITOR_SESSION_ID = window.EDITOR_SESSION_ID || (0, _requestsIds.getUniqueId)('elementor-editor-session');
-        _context.prev = 2;
-        _context.next = 3;
-        return (0, _api.getRemoteFrontendConfig)({
-          client_name: 'elementor-editor-loading',
-          client_version: elementorCommon.config.version,
-          client_session_id: window.EDITOR_SESSION_ID
-        }, true);
-      case 3:
-        config = _context.sent;
-        window.ElementorAIRemoteConfigData = config;
-        if (config !== null && config !== void 0 && config.remoteIntegrationUrl) {
-          // Add a script tag to the head of the document
-          script = document.createElement('script');
-          script.type = 'module';
-          script.src = config.remoteIntegrationUrl;
-          document.head.appendChild(script);
-        }
-        _context.next = 5;
-        break;
-      case 4:
-        _context.prev = 4;
-        _t = _context["catch"](2);
-        // eslint-disable-next-line no-console
-        console.error('Elementor AI Integration Loader', _t);
-      case 5:
-      case "end":
-        return _context.stop();
-    }
-  }, _callee, null, [[2, 4]]);
-})), 0);
-var Module = exports["default"] = /*#__PURE__*/function (_elementorModules$edi) {
-  function Module() {
-    (0, _classCallCheck2.default)(this, Module);
-    return _callSuper(this, Module, arguments);
-  }
-  (0, _inherits2.default)(Module, _elementorModules$edi);
-  return (0, _createClass2.default)(Module, [{
-    key: "onElementorInit",
-    value: function onElementorInit() {
-      elementor.hooks.addFilter('controls/base/behaviors', this.registerControlBehavior.bind(this));
-      elementor.hooks.addFilter('navigator/layout/behaviors', this.registerNavigatorBehavior.bind(this));
-      $e.routes.on('run:after', function (component, route) {
-        if ('panel/global/settings-site-identity' === route) {
-          (0, _aiPromotion.addAiPromotionForSiteLogo)();
-        }
-      });
-      window.addEventListener('hashchange', function (e) {
-        if (e.newURL.includes('welcome-ai')) {
-          var source = e.newURL.includes('welcome-ai-whats-new') ? 'whats-new' : 'connect';
-          var returnTo = e.newURL.includes('return-to') ? e.newURL.split('return-to-')[1] : '';
-          window.location.hash = '';
-          setTimeout(function () {
-            var rootElement = document.createElement('div');
-            document.body.append(rootElement);
-            var _getUiConfig = (0, _editorIntegration.getUiConfig)(),
-              colorScheme = _getUiConfig.colorScheme,
-              isRTL = _getUiConfig.isRTL;
-            var _ReactUtils$render = _react2.default.render(/*#__PURE__*/_react.default.createElement(_layoutAppWrapper.default, {
-                isRTL: isRTL,
-                colorScheme: colorScheme
-              }, /*#__PURE__*/_react.default.createElement(_aiGetStartedConnect.AiGetStartedConnect, {
-                onClose: function onClose() {
-                  unmount();
-                  rootElement.remove();
-                },
-                newHashOnConnect: returnTo,
-                source: source
-              })), rootElement),
-              unmount = _ReactUtils$render.unmount;
-          }, 1000);
-        }
-      });
-    }
-  }, {
-    key: "registerNavigatorBehavior",
-    value: function registerNavigatorBehavior(behaviors) {
-      behaviors.ai = {
-        behaviorClass: _applyAiTitlesToNavigatorBehaviour.default
-      };
-      return behaviors;
-    }
-  }, {
-    key: "registerControlBehavior",
-    value: function registerControlBehavior(behaviors, view) {
-      var aiOptions = view.options.model.get('ai');
-      if (!(aiOptions !== null && aiOptions !== void 0 && aiOptions.active)) {
-        return behaviors;
-      }
-      var controlType = view.options.model.get('type');
-      var textControls = ['text', 'textarea'];
-      if (textControls.includes(aiOptions.type)) {
-        behaviors.ai = {
-          behaviorClass: _aiBehavior.default,
-          controlType: controlType,
-          type: aiOptions.type,
-          getControlValue: view.getControlValue.bind(view),
-          setControlValue: function setControlValue(value) {
-            if ('wysiwyg' === controlType) {
-              value = value.replaceAll('\n', '<br>');
-            }
-            view.setSettingsModel(value);
-            view.applySavedValue();
-          },
-          isLabelBlock: view.options.model.get('label_block'),
-          additionalOptions: {
-            defaultValue: view.options.model.get('default')
-          },
-          context: this.getContextData(view, controlType)
-        };
-      }
-      var codeControls = ['code'];
-      if (codeControls.includes(aiOptions.type)) {
-        var _view$options;
-        var htmlMarkup = (_view$options = view.options) !== null && _view$options !== void 0 && (_view$options = _view$options.container) !== null && _view$options !== void 0 && (_view$options = _view$options.view) !== null && _view$options !== void 0 && _view$options.$el ? view.options.container.view.$el[0].outerHTML : '';
-        behaviors.ai = {
-          behaviorClass: _aiBehavior.default,
-          type: aiOptions.type,
-          additionalOptions: {
-            codeLanguage: (aiOptions === null || aiOptions === void 0 ? void 0 : aiOptions.language) || view.options.model.get('language'),
-            htmlMarkup: htmlMarkup,
-            elementId: view.options.container.id
-          },
-          buttonLabel: (0, _i18n.__)('Code with AI', 'elementor'),
-          isLabelBlock: view.options.model.get('label_block'),
-          getControlValue: view.getControlValue.bind(view),
-          setControlValue: function setControlValue(value) {
-            return view.editor.setValue(value, -1);
-          },
-          context: this.getContextData(view, controlType)
-        };
-      }
-      var mediaControl = ['media'];
-      if (mediaControl.includes(aiOptions.type)) {
-        var mediaTypes = view.options.model.get('media_types');
-        var type = view.options.model.get('type');
-        if (this.isAiImageGenerationEnabled(mediaTypes, type)) {
-          behaviors.ai = {
-            behaviorClass: _aiBehavior.default,
-            type: aiOptions.type,
-            buttonLabel: (0, _i18n.__)('Create with AI', 'elementor'),
-            getControlValue: view.getControlValue.bind(view),
-            setControlValue: function setControlValue(image) {
-              view.setSettingsModel(image);
-              view.applySavedValue();
-            },
-            controlView: view,
-            additionalOptions: {
-              defaultValue: view.options.model.get('default'),
-              defaultImageType: (aiOptions === null || aiOptions === void 0 ? void 0 : aiOptions.category) || _constants.IMAGE_PROMPT_CATEGORIES[1].key
-            },
-            context: this.getContextData(view, controlType)
-          };
-        }
-      }
-      if ('excerpt' === aiOptions.type) {
-        behaviors.ai = {
-          behaviorClass: _aiBehavior.default,
-          type: aiOptions.type,
-          getControlValue: view.getControlValue.bind(view),
-          setControlValue: function setControlValue(value) {
-            if ('wysiwyg' === controlType) {
-              value = value.replaceAll('\n', '<br>');
-            }
-            view.setSettingsModel(value);
-            view.applySavedValue();
-          },
-          isLabelBlock: view.options.model.get('label_block'),
-          additionalOptions: {
-            defaultValue: view.options.model.get('default')
-          },
-          context: this.getContextData(view, controlType)
-        };
-      }
-      if (['animation', 'hover_animation'].includes(aiOptions.type)) {
-        var _view$options$contain;
-        var widgetType = (_view$options$contain = view.options.container.model.get('widgetType')) !== null && _view$options$contain !== void 0 ? _view$options$contain : 'container';
-        var getControlValue = function getControlValue() {
-          var _elementor$widgetsCac, _elementor;
-          return Object.values((_elementor$widgetsCac = (_elementor = elementor) === null || _elementor === void 0 || (_elementor = _elementor.widgetsCache) === null || _elementor === void 0 || (_elementor = _elementor[widgetType]) === null || _elementor === void 0 ? void 0 : _elementor.controls) !== null && _elementor$widgetsCac !== void 0 ? _elementor$widgetsCac : []).filter(function (control) {
-            return 'hover_animation' === aiOptions.type ? '_tab_positioning_hover' === control.inner_tab : 'section_effects' === control.section;
-          }).map(function (control) {
-            return (0, _defineProperty2.default)({}, control.name, view.options.container.settings.get(control.name));
-          }).reduce(function (acc, control) {
-            return _objectSpread(_objectSpread({}, acc), control);
-          }, {});
-        };
-        var setControlValue = function setControlValue(settings) {
-          $e.run('document/elements/settings', {
-            container: view.container,
-            settings: settings,
-            options: {
-              external: true
-            }
-          });
-        };
-        behaviors = {
-          ai: {
-            behaviorClass: _aiBehavior.default,
-            type: aiOptions.type,
-            getControlValue: getControlValue,
-            buttonLabel: (0, _i18n.__)('Animate with AI', 'elementor'),
-            setControlValue: setControlValue,
-            isLabelBlock: true,
-            additionalOptions: {
-              animationType: aiOptions.type,
-              widgetType: widgetType,
-              buttonBorder: true
-            },
-            context: this.getContextData(view, controlType)
-          }
-        };
-      }
-      return behaviors;
-    }
-  }, {
-    key: "getContextData",
-    value: function getContextData(view, controlType) {
-      var controlName = view.options.model.get('name');
-      if (!view.options.container) {
-        return {
-          controlName: controlName,
-          controlType: controlType
-        };
-      }
-      return {
-        documentType: view.options.container.document.config.type,
-        elementType: view.options.container.args.model.get('elType'),
-        elementId: view.options.container.id,
-        widgetType: view.options.container.args.model.get('widgetType'),
-        controlName: controlName,
-        controlType: controlType,
-        controlValue: view.options.container.settings.get(controlName)
-      };
-    }
-  }, {
-    key: "isAiImageGenerationEnabled",
-    value: function isAiImageGenerationEnabled(mediaTypes, controlType) {
-      return mediaTypes.length && mediaTypes.includes('image') && !controlType.includes('media-preview');
-    }
-  }]);
-}(elementorModules.editor.utils.Module);
 
 /***/ }),
 
@@ -7629,138 +6300,6 @@ PageContent.propTypes = {
   additionalOptions: _propTypes.default.object
 };
 var _default = exports["default"] = PageContent;
-
-/***/ }),
-
-/***/ "../modules/ai/assets/js/editor/pages/connect/connect-and-get-started.js":
-/*!*******************************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/pages/connect/connect-and-get-started.js ***!
-  \*******************************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports["default"] = void 0;
-var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
-var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
-var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "../node_modules/prop-types/index.js"));
-var _icons = __webpack_require__(/*! @elementor/icons */ "@elementor/icons");
-function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
-var ConnectAndGetStarted = function ConnectAndGetStarted(_ref) {
-  var connectUrl = _ref.connectUrl,
-    onSuccess = _ref.onSuccess,
-    isConnected = _ref.isConnected,
-    getStartedAction = _ref.getStartedAction;
-  var approveButtonRef = (0, _react.useRef)();
-  var _useState = (0, _react.useState)(false),
-    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
-    isTermsChecked = _useState2[0],
-    setIsTermsChecked = _useState2[1];
-  (0, _react.useEffect)(function () {
-    // On local dev (as a standalone app), the connect lib is not loaded.
-    if (!jQuery.fn.elementorConnect) {
-      return;
-    }
-    jQuery(approveButtonRef.current).elementorConnect({
-      // Success: ( _, data ) => onSuccess( data ).then( onSuccess ),
-      success: function success(_, data) {
-        onSuccess(data);
-      },
-      error: function error() {
-        throw new Error('Elementor AI: Failed to connect.');
-      }
-    });
-  }, []);
-  return /*#__PURE__*/_react.default.createElement(_ui.Stack, {
-    alignItems: "center",
-    gap: 2
-  }, /*#__PURE__*/_react.default.createElement(_icons.AIIcon, {
-    sx: {
-      color: 'text.primary',
-      fontSize: '60px',
-      mb: 1
-    }
-  }), /*#__PURE__*/_react.default.createElement(_ui.Typography, {
-    variant: "h4",
-    sx: {
-      color: 'text.primary'
-    }
-  }, (0, _i18n.__)('Step into the future with Elementor AI', 'elementor')), /*#__PURE__*/_react.default.createElement(_ui.Typography, {
-    variant: "body2"
-  }, (0, _i18n.__)('Create websites faster with AI built right into the Editor.', 'elementor')), /*#__PURE__*/_react.default.createElement(_ui.Divider, {
-    sx: {
-      mt: 2,
-      ml: 2,
-      mr: 2,
-      height: '1px',
-      width: '50%'
-    }
-  }), /*#__PURE__*/_react.default.createElement(_ui.Stack, {
-    direction: "row",
-    gap: 1.5,
-    alignItems: "flex-start"
-  }, /*#__PURE__*/_react.default.createElement(_ui.Checkbox, {
-    id: "e-ai-terms-approval",
-    color: "secondary",
-    checked: isTermsChecked,
-    onClick: function onClick() {
-      return setIsTermsChecked(function (prevState) {
-        return !prevState;
-      });
-    }
-  }), /*#__PURE__*/_react.default.createElement(_ui.Stack, null, /*#__PURE__*/_react.default.createElement(_ui.Typography, {
-    variant: "caption",
-    sx: {
-      maxWidth: 520
-    },
-    component: "label",
-    htmlFor: "e-ai-terms-approval"
-  }, (0, _i18n.__)('I approve the ', 'elementor'), /*#__PURE__*/_react.default.createElement(_ui.Link, {
-    href: "https://go.elementor.com/ai-terms/",
-    target: "_blank",
-    color: "info.main"
-  }, (0, _i18n.__)('Terms of Service', 'elementor')), ' & ', /*#__PURE__*/_react.default.createElement(_ui.Link, {
-    href: "https://go.elementor.com/ai-privacy-policy/",
-    target: "_blank",
-    color: "info.main"
-  }, (0, _i18n.__)('Privacy Policy', 'elementor')), (0, _i18n.__)(' of the Elementor AI service. ', 'elementor'), (0, _i18n.__)('This includes consenting to the collection and use of data to improve user experience.', 'elementor')))), isConnected ? /*#__PURE__*/_react.default.createElement(_ui.Button, {
-    disabled: !isTermsChecked,
-    variant: "contained",
-    onClick: getStartedAction,
-    sx: {
-      mt: 1,
-      '&:hover': {
-        color: 'primary.contrastText'
-      }
-    }
-  }, (0, _i18n.__)('Get Started', 'elementor')) : /*#__PURE__*/_react.default.createElement(_ui.Button, {
-    ref: approveButtonRef,
-    disabled: !isTermsChecked,
-    href: connectUrl,
-    variant: "contained",
-    sx: {
-      mt: 1,
-      '&:hover': {
-        color: 'primary.contrastText'
-      }
-    }
-  }, (0, _i18n.__)('Connect', 'elementor')));
-};
-ConnectAndGetStarted.propTypes = {
-  connectUrl: _propTypes.default.string.isRequired,
-  onSuccess: _propTypes.default.func.isRequired,
-  isConnected: _propTypes.default.bool.isRequired,
-  getStartedAction: _propTypes.default.func.isRequired
-};
-var _default = exports["default"] = ConnectAndGetStarted;
 
 /***/ }),
 
@@ -17385,64 +15924,6 @@ var AttachmentsTypesPropType = exports.AttachmentsTypesPropType = _propTypes.def
 
 /***/ }),
 
-/***/ "../modules/ai/assets/js/editor/utils/ai-promotion.js":
-/*!************************************************************!*\
-  !*** ../modules/ai/assets/js/editor/utils/ai-promotion.js ***!
-  \************************************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-Object.defineProperty(exports, "__esModule", ({
-  value: true
-}));
-exports.addAiPromotionForSiteLogo = void 0;
-var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
-var _aiPromotionInfotipWrapper = _interopRequireDefault(__webpack_require__(/*! ../components/ai-promotion-infotip-wrapper */ "../modules/ai/assets/js/editor/components/ai-promotion-infotip-wrapper.js"));
-var _react2 = _interopRequireDefault(__webpack_require__(/*! elementor-utils/react */ "../assets/dev/js/utils/react.js"));
-var _editorIntegration = __webpack_require__(/*! ../utils/editor-integration */ "../modules/ai/assets/js/editor/utils/editor-integration.js");
-var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-var addAiPromotionForSiteLogo = exports.addAiPromotionForSiteLogo = function addAiPromotionForSiteLogo() {
-  var siteLogoControl = document.querySelector('.elementor-control-site_logo');
-  if (!siteLogoControl) {
-    return;
-  }
-  var logoButton = siteLogoControl.querySelector('.e-ai-button');
-  if (!logoButton) {
-    return;
-  }
-  var rootElement = document.createElement('div');
-  document.body.append(rootElement);
-  var _getUiConfig = (0, _editorIntegration.getUiConfig)(),
-    colorScheme = _getUiConfig.colorScheme,
-    isRTL = _getUiConfig.isRTL;
-  var _ReactUtils$render = _react2.default.render(/*#__PURE__*/_react.default.createElement(_aiPromotionInfotipWrapper.default, {
-      anchor: logoButton,
-      header: (0, _i18n.__)('Create a unique logo with AI', 'elementor'),
-      contentText: (0, _i18n.__)('Ready to stand out? Let AI turn your vision or idea into a unique, professional vector or logo with just a click.', 'elementor'),
-      controlType: "site_logo_with_ai",
-      unmountAction: function unmountAction() {
-        unmount();
-        rootElement.remove();
-      },
-      clickAction: function clickAction() {
-        logoButton.click();
-      },
-      onFocusOut: function onFocusOut() {},
-      colorScheme: colorScheme,
-      isRTL: isRTL,
-      placement: "right",
-      mainActionText: (0, _i18n.__)('Give it a try', 'elementor'),
-      source: "site-settings"
-    }), rootElement),
-    unmount = _ReactUtils$render.unmount;
-  return true;
-};
-
-/***/ }),
-
 /***/ "../modules/ai/assets/js/editor/utils/editor-integration.js":
 /*!******************************************************************!*\
   !*** ../modules/ai/assets/js/editor/utils/editor-integration.js ***!
@@ -18114,6 +16595,225 @@ AIMediaEditApp.propTypes = {
 
 /***/ }),
 
+/***/ "../modules/ai/assets/js/media-library/edit-button.js":
+/*!************************************************************!*\
+  !*** ../modules/ai/assets/js/media-library/edit-button.js ***!
+  \************************************************************/
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
+var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
+var _taggedTemplateLiteral2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/taggedTemplateLiteral */ "../node_modules/@babel/runtime/helpers/taggedTemplateLiteral.js"));
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
+var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
+var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+var _utils = __webpack_require__(/*! ./utils */ "../modules/ai/assets/js/media-library/utils.js");
+var _components = __webpack_require__(/*! ./components */ "../modules/ai/assets/js/media-library/components.js");
+var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
+var _templateObject, _templateObject2;
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
+var Icon = (0, _ui.styled)('i')(_templateObject || (_templateObject = (0, _taggedTemplateLiteral2.default)(["\n\tcolor: var(--e-a-color-primary-bold);\n\tpadding-inline-end: 0.5em;\n\tcursor: pointer;\n"])));
+var StyledButton = (0, _ui.styled)('a')(_templateObject2 || (_templateObject2 = (0, _taggedTemplateLiteral2.default)(["\n\tfont: inherit;\n\tdisplay: inline-block;\n\tfont-size: 13px;\n\tline-height: 2.15384615;\n\tpadding: 0 10px;\n\tcursor: pointer;\n\tborder-width: 1px;\n\tborder-style: solid;\n\tborder-radius: 3px;\n\tbackground: #f6f7f7;\n\tcolor: var(--e-a-color-primary-bold);\n\n\t&:hover {\n\t\tcolor: var(--e-a-color-primary-bold);\n\t\tbackground: #eeefef;\n\t}\n"])));
+var AIMediaEditAppButtonWrapper = function AIMediaEditAppButtonWrapper() {
+  var _useState = (0, _react.useState)(false),
+    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
+    isOpen = _useState2[0],
+    setIsOpen = _useState2[1];
+  var _useState3 = (0, _react.useState)(_utils.getImageId),
+    _useState4 = (0, _slicedToArray2.default)(_useState3, 2),
+    imageId = _useState4[0],
+    setImageId = _useState4[1];
+  var handleClick = function handleClick() {
+    setImageId((0, _utils.getImageId)());
+    setIsOpen(true);
+  };
+  var handleClose = function handleClose() {
+    var _wp$media$frame;
+    (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.controller) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get().collection) === null || _wp$media$frame === void 0 || _wp$media$frame._requery(true); // Refresh the media library
+    setIsOpen(false);
+  };
+  return (0, _utils.isImageFile)() && /*#__PURE__*/_react.default.createElement("div", {
+    style: {
+      marginLeft: '0.5em'
+    }
+  }, /*#__PURE__*/_react.default.createElement(_requestsIds.RequestIdsProvider, null, /*#__PURE__*/_react.default.createElement(StyledButton, {
+    onClick: handleClick
+  }, /*#__PURE__*/_react.default.createElement(Icon, {
+    className: 'eicon-ai'
+  }), (0, _i18n.__)('Edit with Elementor AI', 'elementor')), isOpen && /*#__PURE__*/_react.default.createElement(_components.AIMediaEditApp, {
+    onClose: handleClose,
+    imageId: imageId
+  })));
+};
+var _default = exports["default"] = AIMediaEditAppButtonWrapper;
+
+/***/ }),
+
+/***/ "../modules/ai/assets/js/media-library/edit-link.js":
+/*!**********************************************************!*\
+  !*** ../modules/ai/assets/js/media-library/edit-link.js ***!
+  \**********************************************************/
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
+var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
+var _taggedTemplateLiteral2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/taggedTemplateLiteral */ "../node_modules/@babel/runtime/helpers/taggedTemplateLiteral.js"));
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
+var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
+var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+var _utils = __webpack_require__(/*! ./utils */ "../modules/ai/assets/js/media-library/utils.js");
+var _components = __webpack_require__(/*! ./components */ "../modules/ai/assets/js/media-library/components.js");
+var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
+var _templateObject;
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
+var ImageLink = (0, _ui.styled)('a')(_templateObject || (_templateObject = (0, _taggedTemplateLiteral2.default)(["\n\t&& {\n\t\tcolor: var(--e-a-color-primary-bold);\n\t\tcursor: pointer;\n\t\tfont-size: inherit;\n\t\tdisplay: inline-block;\n\n\t\t&:hover {\n\t\t\tcolor: var(--e-a-color-primary-bold);\n\t\t}\n\t}\n"])));
+var AIMediaEditAppLinkWrapper = function AIMediaEditAppLinkWrapper() {
+  var _useState = (0, _react.useState)(false),
+    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
+    isOpen = _useState2[0],
+    setIsOpen = _useState2[1];
+  var _useState3 = (0, _react.useState)(_utils.getImageId),
+    _useState4 = (0, _slicedToArray2.default)(_useState3, 2),
+    imageId = _useState4[0],
+    setImageId = _useState4[1];
+  var handleClick = function handleClick() {
+    setImageId((0, _utils.getImageId)());
+    setIsOpen(true);
+  };
+  var handleClose = function handleClose() {
+    var _wp$media$frame;
+    (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get().collection) === null || _wp$media$frame === void 0 || _wp$media$frame._requery(true); // Refresh the media library
+    setIsOpen(false);
+  };
+  return /*#__PURE__*/_react.default.createElement("div", {
+    style: {
+      paddingTop: '0.2em'
+    }
+  }, /*#__PURE__*/_react.default.createElement(_requestsIds.RequestIdsProvider, null, /*#__PURE__*/_react.default.createElement(ImageLink, {
+    onClick: handleClick
+  }, (0, _i18n.__)('Edit with Elementor AI', 'elementor')), isOpen && /*#__PURE__*/_react.default.createElement(_components.AIMediaEditApp, {
+    onClose: handleClose,
+    imageId: imageId
+  })));
+};
+var _default = exports["default"] = AIMediaEditAppLinkWrapper;
+
+/***/ }),
+
+/***/ "../modules/ai/assets/js/media-library/generate.js":
+/*!*********************************************************!*\
+  !*** ../modules/ai/assets/js/media-library/generate.js ***!
+  \*********************************************************/
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+
+"use strict";
+
+
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
+var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ "../node_modules/@babel/runtime/helpers/typeof.js");
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _slicedToArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/slicedToArray */ "../node_modules/@babel/runtime/helpers/slicedToArray.js"));
+var _taggedTemplateLiteral2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/taggedTemplateLiteral */ "../node_modules/@babel/runtime/helpers/taggedTemplateLiteral.js"));
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "react"));
+var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
+var _i18n = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+var _components = __webpack_require__(/*! ./components */ "../modules/ai/assets/js/media-library/components.js");
+var _ui = __webpack_require__(/*! @elementor/ui */ "@elementor/ui");
+var _templateObject, _templateObject2;
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != _typeof(e) && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (var _t in e) "default" !== _t && {}.hasOwnProperty.call(e, _t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, _t)) && (i.get || i.set) ? o(f, _t, i) : f[_t] = e[_t]); return f; })(e, t); }
+var Icon = (0, _ui.styled)('i')(_templateObject || (_templateObject = (0, _taggedTemplateLiteral2.default)(["\n\tpadding-right: 0.5em;\n\tcursor: pointer;\n"])));
+var StyledButton = (0, _ui.styled)('a')(_templateObject2 || (_templateObject2 = (0, _taggedTemplateLiteral2.default)(["\n\tcolor: var(--e-a-color-primary-bold);\n\tcursor: pointer;\n\tfont: inherit;\n\tdisplay: inline-block;\n\tposition: relative;\n\ttop: -3px;\n\tmargin-left: 4px;\n\tborder: 1px solid var(--e-a-color-primary-bold);\n\tborder-radius: 3px;\n\tline-height: 2.15384615;\n\tpadding: 0 10px;\n\tbackground: #f6f7f7;\n\n\t&:hover {\n\t\tcolor: var(--e-a-color-primary-bold);\n\t\tbackground: #eeefef;\n\t}\n"])));
+var AIMediaGenerateAppWrapper = function AIMediaGenerateAppWrapper() {
+  var _useState = (0, _react.useState)(false),
+    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
+    isOpen = _useState2[0],
+    setIsOpen = _useState2[1];
+  var handleClick = function handleClick() {
+    setIsOpen(true);
+  };
+  var handleClose = function handleClose() {
+    var _wp$media$frame;
+    (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get()) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.collection) === null || _wp$media$frame === void 0 || _wp$media$frame._requery(true); // Refresh the media library.
+    setIsOpen(false);
+  };
+  return /*#__PURE__*/_react.default.createElement("div", {
+    style: {
+      padding: '0.5em'
+    }
+  }, /*#__PURE__*/_react.default.createElement(_requestsIds.RequestIdsProvider, null, /*#__PURE__*/_react.default.createElement(StyledButton, {
+    onClick: handleClick
+  }, /*#__PURE__*/_react.default.createElement(Icon, {
+    className: 'eicon-ai'
+  }), (0, _i18n.__)('Generate with Elementor AI', 'elementor')), isOpen && /*#__PURE__*/_react.default.createElement(_components.AIMediaGenerateApp, {
+    onClose: handleClose,
+    setControlValue: function setControlValue() {}
+  })));
+};
+var _default = exports["default"] = AIMediaGenerateAppWrapper;
+
+/***/ }),
+
+/***/ "../modules/ai/assets/js/media-library/utils.js":
+/*!******************************************************!*\
+  !*** ../modules/ai/assets/js/media-library/utils.js ***!
+  \******************************************************/
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports.isImageFile = exports.getImageIdByUrl = exports.getImageId = void 0;
+var getImageId = exports.getImageId = function getImageId() {
+  var _wp$media;
+  var imageId = (_wp$media = wp.media) === null || _wp$media === void 0 || (_wp$media = _wp$media.frames) === null || _wp$media === void 0 || (_wp$media = _wp$media.edit) === null || _wp$media === void 0 || (_wp$media = _wp$media.model) === null || _wp$media === void 0 || (_wp$media = _wp$media.id) === null || _wp$media === void 0 ? void 0 : _wp$media.toString();
+  if (imageId) {
+    return imageId;
+  }
+
+  // In case the image is not in the current frame, we need to find it from the media library
+  return getImageIdByUrl();
+};
+var getImageIdByUrl = exports.getImageIdByUrl = function getImageIdByUrl() {
+  var _document$getElementB, _wp$media$frame;
+  var imageUrl = (_document$getElementB = document.getElementById('attachment-details-copy-link')) === null || _document$getElementB === void 0 ? void 0 : _document$getElementB.value;
+  var images = (_wp$media$frame = wp.media.frame) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.content) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.get()) === null || _wp$media$frame === void 0 || (_wp$media$frame = _wp$media$frame.collection) === null || _wp$media$frame === void 0 ? void 0 : _wp$media$frame.models;
+  var image = Array.isArray(images) && images.find(function (img) {
+    return img.attributes.url === imageUrl;
+  });
+  return image ? image.attributes.id.toString() : null;
+};
+var isImageFile = exports.isImageFile = function isImageFile() {
+  var _wp$media2, _filename$split$pop;
+  var filename = (_wp$media2 = wp.media) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.frames) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.edit) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.model) === null || _wp$media2 === void 0 || (_wp$media2 = _wp$media2.attributes) === null || _wp$media2 === void 0 ? void 0 : _wp$media2.filename;
+  var imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'tiff', 'svg', 'ico', 'heic', 'heif'];
+  var fileExtension = (_filename$split$pop = filename.split('.').pop()) === null || _filename$split$pop === void 0 ? void 0 : _filename$split$pop.toLowerCase();
+  return imageExtensions.includes(fileExtension || '');
+};
+
+/***/ }),
+
 /***/ "../node_modules/@babel/runtime/helpers/OverloadYield.js":
 /*!***************************************************************!*\
   !*** ../node_modules/@babel/runtime/helpers/OverloadYield.js ***!
@@ -18166,20 +16866,6 @@ function _arrayWithoutHoles(r) {
   if (Array.isArray(r)) return arrayLikeToArray(r);
 }
 module.exports = _arrayWithoutHoles, module.exports.__esModule = true, module.exports["default"] = module.exports;
-
-/***/ }),
-
-/***/ "../node_modules/@babel/runtime/helpers/assertThisInitialized.js":
-/*!***********************************************************************!*\
-  !*** ../node_modules/@babel/runtime/helpers/assertThisInitialized.js ***!
-  \***********************************************************************/
-/***/ ((module) => {
-
-function _assertThisInitialized(e) {
-  if (void 0 === e) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-  return e;
-}
-module.exports = _assertThisInitialized, module.exports.__esModule = true, module.exports["default"] = module.exports;
 
 /***/ }),
 
@@ -18288,44 +16974,6 @@ function _extends() {
   }, module.exports.__esModule = true, module.exports["default"] = module.exports, _extends.apply(null, arguments);
 }
 module.exports = _extends, module.exports.__esModule = true, module.exports["default"] = module.exports;
-
-/***/ }),
-
-/***/ "../node_modules/@babel/runtime/helpers/getPrototypeOf.js":
-/*!****************************************************************!*\
-  !*** ../node_modules/@babel/runtime/helpers/getPrototypeOf.js ***!
-  \****************************************************************/
-/***/ ((module) => {
-
-function _getPrototypeOf(t) {
-  return module.exports = _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function (t) {
-    return t.__proto__ || Object.getPrototypeOf(t);
-  }, module.exports.__esModule = true, module.exports["default"] = module.exports, _getPrototypeOf(t);
-}
-module.exports = _getPrototypeOf, module.exports.__esModule = true, module.exports["default"] = module.exports;
-
-/***/ }),
-
-/***/ "../node_modules/@babel/runtime/helpers/inherits.js":
-/*!**********************************************************!*\
-  !*** ../node_modules/@babel/runtime/helpers/inherits.js ***!
-  \**********************************************************/
-/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
-
-var setPrototypeOf = __webpack_require__(/*! ./setPrototypeOf.js */ "../node_modules/@babel/runtime/helpers/setPrototypeOf.js");
-function _inherits(t, e) {
-  if ("function" != typeof e && null !== e) throw new TypeError("Super expression must either be null or a function");
-  t.prototype = Object.create(e && e.prototype, {
-    constructor: {
-      value: t,
-      writable: !0,
-      configurable: !0
-    }
-  }), Object.defineProperty(t, "prototype", {
-    writable: !1
-  }), e && setPrototypeOf(t, e);
-}
-module.exports = _inherits, module.exports.__esModule = true, module.exports["default"] = module.exports;
 
 /***/ }),
 
@@ -18458,23 +17106,6 @@ function _objectWithoutPropertiesLoose(r, e) {
   return t;
 }
 module.exports = _objectWithoutPropertiesLoose, module.exports.__esModule = true, module.exports["default"] = module.exports;
-
-/***/ }),
-
-/***/ "../node_modules/@babel/runtime/helpers/possibleConstructorReturn.js":
-/*!***************************************************************************!*\
-  !*** ../node_modules/@babel/runtime/helpers/possibleConstructorReturn.js ***!
-  \***************************************************************************/
-/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
-
-var _typeof = (__webpack_require__(/*! ./typeof.js */ "../node_modules/@babel/runtime/helpers/typeof.js")["default"]);
-var assertThisInitialized = __webpack_require__(/*! ./assertThisInitialized.js */ "../node_modules/@babel/runtime/helpers/assertThisInitialized.js");
-function _possibleConstructorReturn(t, e) {
-  if (e && ("object" == _typeof(e) || "function" == typeof e)) return e;
-  if (void 0 !== e) throw new TypeError("Derived constructors may only return object or undefined");
-  return assertThisInitialized(t);
-}
-module.exports = _possibleConstructorReturn, module.exports.__esModule = true, module.exports["default"] = module.exports;
 
 /***/ }),
 
@@ -18813,21 +17444,6 @@ function _regeneratorValues(e) {
   throw new TypeError(_typeof(e) + " is not iterable");
 }
 module.exports = _regeneratorValues, module.exports.__esModule = true, module.exports["default"] = module.exports;
-
-/***/ }),
-
-/***/ "../node_modules/@babel/runtime/helpers/setPrototypeOf.js":
-/*!****************************************************************!*\
-  !*** ../node_modules/@babel/runtime/helpers/setPrototypeOf.js ***!
-  \****************************************************************/
-/***/ ((module) => {
-
-function _setPrototypeOf(t, e) {
-  return module.exports = _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function (t, e) {
-    return t.__proto__ = e, t;
-  }, module.exports.__esModule = true, module.exports["default"] = module.exports, _setPrototypeOf(t, e);
-}
-module.exports = _setPrototypeOf, module.exports.__esModule = true, module.exports["default"] = module.exports;
 
 /***/ }),
 
@@ -53188,16 +51804,104 @@ var __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
 (() => {
 "use strict";
-/*!***********************************************!*\
-  !*** ../modules/ai/assets/js/editor/index.js ***!
-  \***********************************************/
+/*!******************************************************!*\
+  !*** ../modules/ai/assets/js/media-library/index.js ***!
+  \******************************************************/
 
 
 var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ "../node_modules/@babel/runtime/helpers/interopRequireDefault.js");
-var _module = _interopRequireDefault(__webpack_require__(/*! ./module.js */ "../modules/ai/assets/js/editor/module.js"));
-new _module.default();
+var _react = _interopRequireDefault(__webpack_require__(/*! react */ "react"));
+var _generate = _interopRequireDefault(__webpack_require__(/*! ./generate */ "../modules/ai/assets/js/media-library/generate.js"));
+var _element = __webpack_require__(/*! @wordpress/element */ "../node_modules/@wordpress/element/build-module/index.js");
+var _editButton = _interopRequireDefault(__webpack_require__(/*! ./edit-button */ "../modules/ai/assets/js/media-library/edit-button.js"));
+var _editLink = _interopRequireDefault(__webpack_require__(/*! ./edit-link */ "../modules/ai/assets/js/media-library/edit-link.js"));
+var _requestsIds = __webpack_require__(/*! ../editor/context/requests-ids */ "../modules/ai/assets/js/editor/context/requests-ids.js");
+var isMediaLibrary = function isMediaLibrary() {
+  return window.location.href.includes('/upload.php');
+};
+var insertStyleTag = function insertStyleTag() {
+  var style = document.createElement('style');
+  // Make sure the dropdowns in the images feature appear above the AI modal, image hover is not overlapping,
+  // and the generate button placed correctly.
+  style.appendChild(document.createTextNode("\n\t\t#e-image-ai-attachment-details,\n\t\t#e-image-ai-media-library {\n\t\t\tdisplay: inline-block;\n\t\t}\n\t\t#e-form-media * {\n\t\t\tbox-sizing: border-box;\n\t\t}\n\t\t#menu- {\n\t\t\tz-index: 180000;\n\t\t}\n\t"));
+  document.head.appendChild(style);
+};
+var renderComponent = function renderComponent(containerId, Component) {
+  var container = document.getElementById(containerId);
+  if (container) {
+    var root = (0, _element.createRoot)(container);
+    root.render(/*#__PURE__*/_react.default.createElement(Component, null));
+  }
+};
+var addEventListener = function addEventListener(eventName, containerId, Component) {
+  window.addEventListener(eventName, function () {
+    setTimeout(function () {
+      return renderComponent(containerId, Component);
+    }, 1);
+  });
+};
+var addEditorPostIdRequestConstant = function addEditorPostIdRequestConstant() {
+  var _elementorCommon;
+  if (!((_elementorCommon = elementorCommon) !== null && _elementorCommon !== void 0 && (_elementorCommon = _elementorCommon.ajax) !== null && _elementorCommon !== void 0 && (_elementorCommon = _elementorCommon.requestConstants) !== null && _elementorCommon !== void 0 && _elementorCommon.editor_post_id)) {
+    var _elementorCommon2, _window$document$quer;
+    (_elementorCommon2 = elementorCommon) === null || _elementorCommon2 === void 0 || (_elementorCommon2 = _elementorCommon2.ajax) === null || _elementorCommon2 === void 0 || _elementorCommon2.addRequestConstant('editor_post_id', (_window$document$quer = window.document.querySelector('#post_ID')) === null || _window$document$quer === void 0 ? void 0 : _window$document$quer.value);
+  }
+};
+(function (_wp, _wp2) {
+  if (isMediaLibrary()) {
+    window.EDITOR_SESSION_ID = (0, _requestsIds.getUniqueId)('wp-media-lib-session');
+    var mediaLibrary = document.querySelector('.page-title-action');
+    if (mediaLibrary) {
+      var container = document.createElement('div');
+      container.id = 'e-image-ai-media-library';
+      mediaLibrary.insertAdjacentElement('afterend', container);
+      renderComponent('e-image-ai-media-library', _generate.default);
+    }
+  }
+  if ((_wp = wp) !== null && _wp !== void 0 && (_wp = _wp.media) !== null && _wp !== void 0 && (_wp = _wp.view) !== null && _wp !== void 0 && (_wp = _wp.Attachment) !== null && _wp !== void 0 && _wp.Details) {
+    wp.media.view.Attachment.Details = wp.media.view.Attachment.Details.extend({
+      template: function template(view) {
+        var html = wp.media.template('attachment-details')(view);
+        var content = document.createElement('div');
+        content.innerHTML = html;
+        var compatMeta = content.querySelector('.dimensions');
+        if (!compatMeta) {
+          return content.innerHTML;
+        }
+        var container = document.createElement('div');
+        container.id = 'e-image-ai-insert-media';
+        compatMeta.insertAdjacentElement('beforeend', container);
+        addEditorPostIdRequestConstant();
+        window.dispatchEvent(new CustomEvent('renderInsertMediaEvent'));
+        return content.innerHTML;
+      }
+    });
+  }
+  if ((_wp2 = wp) !== null && _wp2 !== void 0 && (_wp2 = _wp2.media) !== null && _wp2 !== void 0 && (_wp2 = _wp2.view) !== null && _wp2 !== void 0 && (_wp2 = _wp2.Attachment) !== null && _wp2 !== void 0 && (_wp2 = _wp2.Details) !== null && _wp2 !== void 0 && _wp2.TwoColumn) {
+    wp.media.view.Attachment.Details.TwoColumn = wp.media.view.Attachment.Details.TwoColumn.extend({
+      template: function template(view) {
+        var html = wp.media.template('attachment-details-two-column')(view);
+        var content = document.createElement('div');
+        content.innerHTML = html;
+        var details = content.querySelector('.attachment-actions');
+        if (!details) {
+          return content.innerHTML;
+        }
+        var container = document.createElement('div');
+        container.id = 'e-image-ai-attachment-details';
+        details.appendChild(container);
+        addEditorPostIdRequestConstant();
+        window.dispatchEvent(new CustomEvent('renderAttachmentsDetailsEvent'));
+        return content.innerHTML;
+      }
+    });
+  }
+  addEventListener('renderInsertMediaEvent', 'e-image-ai-insert-media', _editLink.default);
+  addEventListener('renderAttachmentsDetailsEvent', 'e-image-ai-attachment-details', _editButton.default);
+  insertStyleTag();
+})();
 })();
 
 /******/ })()
 ;
-//# sourceMappingURL=ai.js.map
+//# sourceMappingURL=ai-media-library.js.map
